@@ -1,4 +1,6 @@
 .DS_Store
+/.vercel/
+/dist/
 /idea/
 /Haft-Khan-Codex/artwork/audio/*.dat
 /Haft-Khan-Codex/narration-review/

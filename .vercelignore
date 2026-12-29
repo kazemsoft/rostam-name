@@ -1,0 +1,9 @@
+idea/
+dist/
+Haft-Khan-Codex/artwork/
+Haft-Khan-Codex/narration-review/
+Haft-Khan-Codex/previews/
+Haft-Khan-Codex/reference/
+Haft-Khan-Codex/labs/*/art/
+Haft-Khan-Codex/labs/*/index.html
+**/.DS_Store

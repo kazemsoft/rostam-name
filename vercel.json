@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node Haft-Khan-Codex/scripts/build-web.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/", "destination": "/menu/index.html" }
+  ]
+}
