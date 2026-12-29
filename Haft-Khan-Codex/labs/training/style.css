@@ -22,8 +22,37 @@ canvas{position:absolute;inset:0}
 #steps i{display:block;width:clamp(14px,3.4vmin,42px);height:5px;border-radius:4px;background:#d3d9d35c;box-shadow:0 1px 3px #02181e66}
 #steps .passed{background:#77e4b7}
 #steps .here{background:#ffd47c;box-shadow:0 0 7px #ffbd5791}
-#keys{display:flex;align-items:center;gap:.42em;color:#ffdd8f;font-size:clamp(18px,3.6vmin,43px);font-weight:750;padding-top:.12em}
-kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32em;min-width:2em;color:#3e2818;text-shadow:none;background:linear-gradient(#fff4cc,#f7cd7a);border:1px solid #ffe7b0;box-shadow:0 4px #a16a38,0 7px 10px #020e1e70}
+#keys{
+  position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:max-content;max-width:65%;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.55em 1.15em;
+  padding:.55em 1.15em;border-radius:13px;border:1px solid #e8ca863d;background:#041e25b5;
+  color:#e7e4d7;font:590 clamp(12px,1.05vw,17px)/1.5 Arad,sans-serif;pointer-events:none
+}
+#keys span{display:inline-flex;align-items:center;gap:.42em;white-space:nowrap}
+#keys kbd{font:650 .92em/1.4 Arial,sans-serif;min-width:1.8em;padding:.16em .44em;direction:ltr;text-align:center;border-radius:5px;color:#edebdf;background:#ffffff12;border:1px solid #dae5e777;border-bottom-width:2px}
+#keys .suggest{color:#ffdb8d}
+#keys .suggest kbd{background:#ffdf92;color:#3a2617;border-color:#d5994d}
+html:not(.handheld) main{position:relative;display:block}
+html:not(.handheld) .academy{
+  position:absolute;inset:0 0 auto;z-index:2;background:linear-gradient(#021920c7,transparent);
+  border:0;padding:1.6dvh 2.4vw 4dvh;pointer-events:none
+}
+html:not(.handheld) .academy :is(a,button){pointer-events:auto}
+html:not(.handheld) .academy :is(a,button),html:not(.handheld) :is(#free,#sound,#heroSound){
+  font:650 clamp(13px,1.05vw,18px)/1.55 Arad,sans-serif;
+  color:#ffebbe;border-radius:10px;padding:.52em 1em;
+  border:1px solid #dbb8788c;background:#06242dc9;min-width:0;min-height:0
+}
+html:not(.handheld) #free{right:2.4%;max-width:14vw}
+html:not(.handheld) .controls{position:absolute;bottom:3%;left:2.4%;padding:0;background:none;border:0}
+html:not(.handheld) .controls .cluster{display:none}
+html:not(.handheld) #sound{display:flex;align-items:center;gap:6px}
+html:not(.handheld) #heroSound{left:2.4%}
+html:not(.handheld) .vigor{top:max(10dvh,65px);left:2.4%}
+html:not(.handheld) #feedback{bottom:12%;pointer-events:none}
+html:not(.handheld) .coach{top:max(12dvh,72px);width:min(57vw,840px)}
+html:not(.handheld) .chapter h1{font-size:clamp(21px,3.55vmin,36px)}
+html:not(.handheld) #instruction{font-size:clamp(17px,2.65vmin,32px)}
 [data-coach=success] #skill{color:#aeffcf}
 #heroSound{position:absolute;bottom:3%;left:3%;font:650 clamp(13px,1.9vmin,22px) Arad,sans-serif;cursor:pointer}
 #free{position:absolute;bottom:3%;right:3%;font-size:clamp(13px,1.9vmin,22px)}
@@ -44,7 +73,6 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  .controls #sound{min-width:10vw}
  .controls,.controls .cluster{gap:1vw}
  #skill{font-size:clamp(32px,8vw,48px)}
- #keys{font-size:clamp(21px,5vw,32px)}
 }
 @media(max-height:520px) and (orientation:landscape){
  .academy,.controls{padding-block:4px}
@@ -56,8 +84,6 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  #steps i{height:3px}
  #skill{font-size:6.2dvh}
  #instruction{font-size:4.2dvh}
- #keys{font-size:4.2dvh}
- kbd{padding:.12em .5em;box-shadow:0 2px #a16a38}
 }
 .vigor{position:absolute;top:3%;left:2%;display:grid;min-width:clamp(125px,14vw,245px);padding:.48em .8em;gap:.18em;background:#06242acf;border:1px solid #c1904d;border-radius:12px;color:#ffdd97;font-weight:720;font-size:clamp(14px,1.9vmin,22px)}
 .vigor label{display:flex;justify-content:space-between}

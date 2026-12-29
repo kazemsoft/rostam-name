@@ -47,8 +47,13 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 }
 body.campaign{background:#031a1d;display:grid;place-items:center;min-height:100dvh}
 .campaign header,.campaign .help{display:none}
-.campaign main{width:min(100%,calc((100dvh - 81px) * 2.32));padding:5px}
-.campaign .stage{border-color:#a8844b}
+.campaign main{width:100%;height:100dvh;padding:0}
+.campaign .stage{height:100%;border:0;border-radius:0;touch-action:none}
+.campaign .stage:before{display:none}
+html:not(.handheld) .campaign .controls{position:absolute;bottom:3%;right:2%;padding:0}
+html:not(.handheld) .campaign .cluster{display:none}
+html:not(.handheld) .campaign #sound{min-height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;border-color:#dcb36e78;color:#ffe8b7;background:#05252cba;font-size:clamp(14px,1.8vmin,19px)}
+html:not(.handheld) .campaign .message{inset-inline:24%}
 .duel,.campaign .hud{display:none}
 .campaign .duel{
   --portrait:clamp(50px,8.2vw,102px);display:flex;direction:ltr;align-items:center;
@@ -118,8 +123,37 @@ canvas{position:absolute;inset:0}
 #steps i{display:block;width:clamp(14px,3.4vmin,42px);height:5px;border-radius:4px;background:#d3d9d35c;box-shadow:0 1px 3px #02181e66}
 #steps .passed{background:#77e4b7}
 #steps .here{background:#ffd47c;box-shadow:0 0 7px #ffbd5791}
-#keys{display:flex;align-items:center;gap:.42em;color:#ffdd8f;font-size:clamp(18px,3.6vmin,43px);font-weight:750;padding-top:.12em}
-kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32em;min-width:2em;color:#3e2818;text-shadow:none;background:linear-gradient(#fff4cc,#f7cd7a);border:1px solid #ffe7b0;box-shadow:0 4px #a16a38,0 7px 10px #020e1e70}
+#keys{
+  position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:max-content;max-width:65%;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.55em 1.15em;
+  padding:.55em 1.15em;border-radius:13px;border:1px solid #e8ca863d;background:#041e25b5;
+  color:#e7e4d7;font:590 clamp(12px,1.05vw,17px)/1.5 Arad,sans-serif;pointer-events:none
+}
+#keys span{display:inline-flex;align-items:center;gap:.42em;white-space:nowrap}
+#keys kbd{font:650 .92em/1.4 Arial,sans-serif;min-width:1.8em;padding:.16em .44em;direction:ltr;text-align:center;border-radius:5px;color:#edebdf;background:#ffffff12;border:1px solid #dae5e777;border-bottom-width:2px}
+#keys .suggest{color:#ffdb8d}
+#keys .suggest kbd{background:#ffdf92;color:#3a2617;border-color:#d5994d}
+html:not(.handheld) main{position:relative;display:block}
+html:not(.handheld) .academy{
+  position:absolute;inset:0 0 auto;z-index:2;background:linear-gradient(#021920c7,transparent);
+  border:0;padding:1.6dvh 2.4vw 4dvh;pointer-events:none
+}
+html:not(.handheld) .academy :is(a,button){pointer-events:auto}
+html:not(.handheld) .academy :is(a,button),html:not(.handheld) :is(#free,#sound,#heroSound){
+  font:650 clamp(13px,1.05vw,18px)/1.55 Arad,sans-serif;
+  color:#ffebbe;border-radius:10px;padding:.52em 1em;
+  border:1px solid #dbb8788c;background:#06242dc9;min-width:0;min-height:0
+}
+html:not(.handheld) #free{right:2.4%;max-width:14vw}
+html:not(.handheld) .controls{position:absolute;bottom:3%;left:2.4%;padding:0;background:none;border:0}
+html:not(.handheld) .controls .cluster{display:none}
+html:not(.handheld) #sound{display:flex;align-items:center;gap:6px}
+html:not(.handheld) #heroSound{left:2.4%}
+html:not(.handheld) .vigor{top:max(10dvh,65px);left:2.4%}
+html:not(.handheld) #feedback{bottom:12%;pointer-events:none}
+html:not(.handheld) .coach{top:max(12dvh,72px);width:min(57vw,840px)}
+html:not(.handheld) .chapter h1{font-size:clamp(21px,3.55vmin,36px)}
+html:not(.handheld) #instruction{font-size:clamp(17px,2.65vmin,32px)}
 [data-coach=success] #skill{color:#aeffcf}
 #heroSound{position:absolute;bottom:3%;left:3%;font:650 clamp(13px,1.9vmin,22px) Arad,sans-serif;cursor:pointer}
 #free{position:absolute;bottom:3%;right:3%;font-size:clamp(13px,1.9vmin,22px)}
@@ -140,7 +174,6 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  .controls #sound{min-width:10vw}
  .controls,.controls .cluster{gap:1vw}
  #skill{font-size:clamp(32px,8vw,48px)}
- #keys{font-size:clamp(21px,5vw,32px)}
 }
 @media(max-height:520px) and (orientation:landscape){
  .academy,.controls{padding-block:4px}
@@ -152,8 +185,6 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  #steps i{height:3px}
  #skill{font-size:6.2dvh}
  #instruction{font-size:4.2dvh}
- #keys{font-size:4.2dvh}
- kbd{padding:.12em .5em;box-shadow:0 2px #a16a38}
 }
 .vigor{position:absolute;top:3%;left:2%;display:grid;min-width:clamp(125px,14vw,245px);padding:.48em .8em;gap:.18em;background:#06242acf;border:1px solid #c1904d;border-radius:12px;color:#ffdd97;font-weight:720;font-size:clamp(14px,1.9vmin,22px)}
 .vigor label{display:flex;justify-content:space-between}
@@ -301,9 +332,6 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
 }
 .handheld .mute,.handheld [aria-pressed=false] .waves{display:none}
 .handheld [aria-pressed=false] .mute{display:block}
-.handheld .campaign main{width:100%;height:100dvh;padding:0}
-.handheld .campaign .stage{height:100%;border:0;border-radius:0;touch-action:none}
-.handheld .campaign .stage:before{display:none}
 .handheld .campaign .duel{
   --portrait:clamp(42px,12dvh,85px);top:max(3dvh,env(safe-area-inset-top));
   left:var(--edge-l);right:var(--edge-r)
@@ -337,8 +365,8 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  <div id="steps" aria-hidden="true"></div>
  <strong id="skill"></strong>
  <p id="instruction"></p>
- <div id="keys" dir="ltr"></div>
 </div>
+<div id="keys" dir="rtl" aria-label="راهنمای صفحه‌کلید"></div>
 <button type="button" id="free">تمرین آزاد</button>
 
   <p class="load-state" id="loading" role="status">در حال بارگذاری بازی…</p>
@@ -1574,6 +1602,65 @@ function landscapeGate(onChange,onBack){
   return enabled=>{active=enabled;sync()};
 }
 
+// Keep fullscreen on the outer document. A navigation to a new document would end it.
+function gameDisplay(){
+  const root=document.documentElement;
+  const enter=root?.requestFullscreen || root?.webkitRequestFullscreen;
+  const exit=document.exitFullscreen || document.webkitExitFullscreen;
+  const current=()=>document.fullscreenElement || document.webkitFullscreenElement;
+  const available=!!enter && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+  let waiting=false,attempting=false;
+  async function request(){
+    if(!available || attempting || current() || document.hidden)return;
+    attempting=true;
+    try{
+      if(root.requestFullscreen)await root.requestFullscreen({navigationUI:"hide"});
+      else await enter.call(root);
+      if(current())waiting=false;
+    }catch{
+      // Rotation alone may not grant user activation. Keep the game playable.
+    }finally{attempting=false}
+  }
+  function begin(){
+    if(!available || current())return;
+    waiting=true;
+    // Use the initiating tap even if the player still needs to turn the phone.
+    request();
+  }
+  function retry(){
+    if(waiting && !upright?.matches){
+      waiting=false;
+      request();
+    }
+  }
+  function observe(){
+    if(!available || window.parent!==window)return;
+    const rotated=()=>{if(waiting && handheld() && !upright.matches)request()};
+    upright?.addEventListener("change",rotated);
+    window.screen?.orientation?.addEventListener?.("change",rotated);
+    document.addEventListener("pointerup",retry,true);
+    document.addEventListener("keydown",event=>{
+      if(!event.repeat && event.key!=="Escape")retry();
+    },true);
+    // An explicit exit must not be undone by the next movement key.
+    for(const type of ["fullscreenchange","webkitfullscreenchange"]){
+      document.addEventListener(type,()=>{waiting=false});
+    }
+  }
+  observe();
+  return {
+    available,current,begin,retry,
+    arm(){waiting=available && !current()},
+    cancel(){waiting=false},
+    async toggle(){
+      waiting=false;
+      if(!current())return request();
+      if(exit)await exit.call(document);
+    }
+  };
+}
+const playScreen=gameDisplay();
+
 // Both actors report the result of a physics step, never a raw key press.
 const practicePlatforms=[720,2180,3730,6020,7620,9500,11200,13280,14500].map(x=>({x,w:148,y:groundAt(x+74)-59}));
 const lessons=horse?["move","run","jump","double","dodge","hit","air","stomp"]:["move","run","jump","double","dodge","hit","air","guard","power","mount","ride","dismount"];
@@ -1607,6 +1694,11 @@ const prompts={
   free:["تمرین آزاد","هرقدر می‌خواهی حرکت‌ها را تمرین کن.",[]],
   good:["آفرین!","حرکت را درست انجام دادی.",[]]
 };
+const keyboardGuide=[
+  ["left","←","چپ"],["right","→","راست"],["jump","Space","پرش"],
+  ["dodge","Shift","جاخالی"],[attackKey,"X",horse?"لگد":"گرز"],
+  ...horse?[]:[["guard","C","دفاع"],["power","Q","ضربهٔ سهمگین"],["mount","E","سواری"]]
+];
 function beginLessons(){
   lesson=0;success=retryAfter=sprint=leftWalk=rightWalk=0;
   freePlay=wasAir=wasDodging=wasStriking=wasDouble=false;
@@ -1651,7 +1743,7 @@ function renderLesson(){
   if(key==="power" && pads[0]==="power" && !horse && player.powerWait>0){
     line="ضربه هر ۶۰ ثانیه آماده می‌شود.";
   }
-  const stamp=[key,line,...pads,touch,lesson].join("|");
+  const stamp=[key,line,...pads,touch,lesson,player.riding].join("|");
   if(stamp===displayKey)return;
   displayKey=stamp;
   const completed=Math.min(lessons.length,lesson+Number(!!success));
@@ -1660,10 +1752,11 @@ function renderLesson(){
   byId("steps").innerHTML=freePlay?"":lessons.map((_,i)=>'<i class="'+(i<completed?"passed":i===lesson?"here":"")+'"></i>').join("");
   byId("skill").textContent=title;
   byId("instruction").textContent=line;
-  const labels=touch?{left:"چپ",right:"راست",jump:"پرش",dodge:"جاخالی",attack:"ضربه",kick:"لگد",guard:"دفاع",power:"سهمگین",mount:key==="dismount"?"پیاده شو":"سواری"}:
-    {left:"←",right:"→",jump:"Space",dodge:"Shift",kick:"X",attack:"X",guard:"C",power:"Q",mount:"E"};
-  const separator=key==="air"?"➜":key==="stomp"?"+":key==="double"?"➜":key==="run" || key==="ride"?"یا":"";
-  byId("keys").innerHTML=handheld()?"":pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
+  byId("keys").innerHTML=handheld()?"":keyboardGuide.map(([action,keycap,label])=>{
+    const active=pads.includes(action);
+    if(action==="mount" && player.riding)label="پیاده شدن";
+    return '<span class="'+(active?"suggest":"")+'"><kbd>'+keycap+'</kbd>'+label+'</span>';
+  }).join("");
   byId("free").textContent=finished?"آموزش گام‌به‌گام":"تمرین آزاد";
   stage.dataset.coach=success||key==="done"?"success":key;
   for(const pad of controls)pad.classList.toggle("suggest",pads.includes(padName(pad)));
@@ -1744,8 +1837,19 @@ function teach(dt){
   renderLesson();
 }
 if(training){
+  const hosted=window.parent!==window && window.name==="haftKhanPractice";
+  if(hosted){
+    const gesture=()=>window.parent.postMessage("practiceGesture","*");
+    document.addEventListener("pointerup",gesture,{once:true,capture:true});
+    document.addEventListener("keydown",gesture,{once:true,capture:true});
+  }else playScreen.arm();
   byId("changeHero").onclick=event=>{
     const muted=horse?!soundEnabled:!heroSoundEnabled;
+    if(hosted){
+      event.preventDefault();
+      window.parent.postMessage({type:"leavePractice",muted},"*");
+      return;
+    }
     event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
   };
   byId("restart").onclick=()=>{reset();byId("restart").blur()};
@@ -1765,7 +1869,7 @@ if(training){
     if(event.code==="Escape")byId("changeHero").click();
   });
   for(const button of controls){
-    button.addEventListener("pointerdown",()=>setInterface(true));
+    button.addEventListener("pointerdown",()=>setInterface(handheld()));
   }
   compactView?.addEventListener("change",()=>{displayKey="";setInterface(handheld())});
   byId("turnBack").textContent="انتخاب شخصیت";

@@ -1,0 +1,14 @@
+{
+  "name": "هفت‌خان رستم",
+  "short_name": "هفت‌خان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#05292a",
+  "theme_color": "#05292a",
+  "icons": [
+    { "src": "/rakhsh.webp", "type": "image/webp", "sizes": "122x122" }
+  ]
+}

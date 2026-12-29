@@ -31,6 +31,11 @@ const prompts={
   free:["تمرین آزاد","هرقدر می‌خواهی حرکت‌ها را تمرین کن.",[]],
   good:["آفرین!","حرکت را درست انجام دادی.",[]]
 };
+const keyboardGuide=[
+  ["left","←","چپ"],["right","→","راست"],["jump","Space","پرش"],
+  ["dodge","Shift","جاخالی"],[attackKey,"X",horse?"لگد":"گرز"],
+  ...horse?[]:[["guard","C","دفاع"],["power","Q","ضربهٔ سهمگین"],["mount","E","سواری"]]
+];
 function beginLessons(){
   lesson=0;success=retryAfter=sprint=leftWalk=rightWalk=0;
   freePlay=wasAir=wasDodging=wasStriking=wasDouble=false;
@@ -75,7 +80,7 @@ function renderLesson(){
   if(key==="power" && pads[0]==="power" && !horse && player.powerWait>0){
     line="ضربه هر ۶۰ ثانیه آماده می‌شود.";
   }
-  const stamp=[key,line,...pads,touch,lesson].join("|");
+  const stamp=[key,line,...pads,touch,lesson,player.riding].join("|");
   if(stamp===displayKey)return;
   displayKey=stamp;
   const completed=Math.min(lessons.length,lesson+Number(!!success));
@@ -84,10 +89,11 @@ function renderLesson(){
   byId("steps").innerHTML=freePlay?"":lessons.map((_,i)=>'<i class="'+(i<completed?"passed":i===lesson?"here":"")+'"></i>').join("");
   byId("skill").textContent=title;
   byId("instruction").textContent=line;
-  const labels=touch?{left:"چپ",right:"راست",jump:"پرش",dodge:"جاخالی",attack:"ضربه",kick:"لگد",guard:"دفاع",power:"سهمگین",mount:key==="dismount"?"پیاده شو":"سواری"}:
-    {left:"←",right:"→",jump:"Space",dodge:"Shift",kick:"X",attack:"X",guard:"C",power:"Q",mount:"E"};
-  const separator=key==="air"?"➜":key==="stomp"?"+":key==="double"?"➜":key==="run" || key==="ride"?"یا":"";
-  byId("keys").innerHTML=handheld()?"":pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
+  byId("keys").innerHTML=handheld()?"":keyboardGuide.map(([action,keycap,label])=>{
+    const active=pads.includes(action);
+    if(action==="mount" && player.riding)label="پیاده شدن";
+    return '<span class="'+(active?"suggest":"")+'"><kbd>'+keycap+'</kbd>'+label+'</span>';
+  }).join("");
   byId("free").textContent=finished?"آموزش گام‌به‌گام":"تمرین آزاد";
   stage.dataset.coach=success||key==="done"?"success":key;
   for(const pad of controls)pad.classList.toggle("suggest",pads.includes(padName(pad)));
@@ -168,8 +174,19 @@ function teach(dt){
   renderLesson();
 }
 if(training){
+  const hosted=window.parent!==window && window.name==="haftKhanPractice";
+  if(hosted){
+    const gesture=()=>window.parent.postMessage("practiceGesture","*");
+    document.addEventListener("pointerup",gesture,{once:true,capture:true});
+    document.addEventListener("keydown",gesture,{once:true,capture:true});
+  }else playScreen.arm();
   byId("changeHero").onclick=event=>{
     const muted=horse?!soundEnabled:!heroSoundEnabled;
+    if(hosted){
+      event.preventDefault();
+      window.parent.postMessage({type:"leavePractice",muted},"*");
+      return;
+    }
     event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
   };
   byId("restart").onclick=()=>{reset();byId("restart").blur()};
@@ -189,7 +206,7 @@ if(training){
     if(event.code==="Escape")byId("changeHero").click();
   });
   for(const button of controls){
-    button.addEventListener("pointerdown",()=>setInterface(true));
+    button.addEventListener("pointerdown",()=>setInterface(handheld()));
   }
   compactView?.addEventListener("change",()=>{displayKey="";setInterface(handheld())});
   byId("turnBack").textContent="انتخاب شخصیت";

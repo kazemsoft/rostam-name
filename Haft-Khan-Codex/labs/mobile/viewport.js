@@ -29,3 +29,62 @@ function landscapeGate(onChange,onBack){
   compactView.addEventListener("change",sync);
   return enabled=>{active=enabled;sync()};
 }
+
+// Keep fullscreen on the outer document. A navigation to a new document would end it.
+function gameDisplay(){
+  const root=document.documentElement;
+  const enter=root?.requestFullscreen || root?.webkitRequestFullscreen;
+  const exit=document.exitFullscreen || document.webkitExitFullscreen;
+  const current=()=>document.fullscreenElement || document.webkitFullscreenElement;
+  const available=!!enter && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+  let waiting=false,attempting=false;
+  async function request(){
+    if(!available || attempting || current() || document.hidden)return;
+    attempting=true;
+    try{
+      if(root.requestFullscreen)await root.requestFullscreen({navigationUI:"hide"});
+      else await enter.call(root);
+      if(current())waiting=false;
+    }catch{
+      // Rotation alone may not grant user activation. Keep the game playable.
+    }finally{attempting=false}
+  }
+  function begin(){
+    if(!available || current())return;
+    waiting=true;
+    // Use the initiating tap even if the player still needs to turn the phone.
+    request();
+  }
+  function retry(){
+    if(waiting && !upright?.matches){
+      waiting=false;
+      request();
+    }
+  }
+  function observe(){
+    if(!available || window.parent!==window)return;
+    const rotated=()=>{if(waiting && handheld() && !upright.matches)request()};
+    upright?.addEventListener("change",rotated);
+    window.screen?.orientation?.addEventListener?.("change",rotated);
+    document.addEventListener("pointerup",retry,true);
+    document.addEventListener("keydown",event=>{
+      if(!event.repeat && event.key!=="Escape")retry();
+    },true);
+    // An explicit exit must not be undone by the next movement key.
+    for(const type of ["fullscreenchange","webkitfullscreenchange"]){
+      document.addEventListener(type,()=>{waiting=false});
+    }
+  }
+  observe();
+  return {
+    available,current,begin,retry,
+    arm(){waiting=available && !current()},
+    cancel(){waiting=false},
+    async toggle(){
+      waiting=false;
+      if(!current())return request();
+      if(exit)await exit.call(document);
+    }
+  };
+}
+const playScreen=gameDisplay();

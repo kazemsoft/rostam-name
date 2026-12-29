@@ -172,6 +172,7 @@ function launch(){
   $("#arena").replaceChildren(game);
 }
 function toMenu(){
+  playScreen.cancel();
   stopVictory();
   battleState="";requireLandscape(false);
   game=null;$("#arena").replaceChildren();

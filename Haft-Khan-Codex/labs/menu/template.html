@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05292a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>هفت‌خان رستم</title>
 <!-- __FONT_LICENSE__ -->
 <style>
@@ -242,7 +244,6 @@ __STORY_CSS__
   <button id="pauseBattle" class="minor" aria-label="توقف بازی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><span>توقف بازی</span></button>
  </header>
  <div id="arena"></div>
- <div id="tip">حرکت با جهت‌نما، پرش با فاصله، لگد با <bdi>X</bdi> و جاخالی با <bdi>Shift</bdi></div>
 </section>
 <dialog id="popup" aria-labelledby="heading">
  <button class="round close" aria-label="بستن"><svg><use href="#cross"/></svg></button>
@@ -322,16 +323,6 @@ $("#sound").onclick=$("#storySound").onclick=e=>{
  setSound(!sound);
  if(sound && e.currentTarget.id==="sound"){click.currentTime=0;click.play().catch(()=>{})}
 };
-const full=$("#fullscreen");
-full.hidden=!document.fullscreenEnabled;
-full.onclick=async()=>{
- try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
- catch{full.hidden=true;}
-};
-document.addEventListener("fullscreenchange",()=>{
- full.title=document.fullscreenElement?"خروج از تمام‌صفحه":"تمام‌صفحه";
- full.setAttribute("aria-label",full.title);
-});
 function show(subject,title,description){
  $("#subject").textContent=subject;
  $("#heading").textContent=title;
@@ -354,6 +345,18 @@ function action(title,href,primary=false){
  $("#links").append(a);
 }
 __STORY_JS__
+const full=$("#fullscreen");
+full.hidden=!playScreen.available;
+full.onclick=()=>playScreen.toggle().catch(()=>{});
+function updateFullscreen(){
+  full.title=playScreen.current()?"خروج از تمام‌صفحه":"تمام‌صفحه";
+  full.setAttribute("aria-label",full.title);
+}
+document.addEventListener("fullscreenchange",updateFullscreen);
+document.addEventListener("webkitfullscreenchange",updateFullscreen);
+for(const button of [$("#begin"),$("#labs"),$("#stories")]){
+  button.addEventListener("click",playScreen.begin,{capture:true});
+}
 const dojo=$("#dojo");
 function openDojo(){
  $("#dojoSky").src=$("#night").src;
@@ -364,7 +367,33 @@ function openDojo(){
  $("#trainRostam").focus({preventScroll:true});
 }
 $("#labs").onclick=openDojo;
+let trainingRoom=null;
+for(const link of all("#dojo a")){
+  link.addEventListener("click",event=>{
+    if(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)return;
+    event.preventDefault();
+    playScreen.retry();
+    dojo.hidden=true;
+    trainingRoom=document.createElement("iframe");
+    trainingRoom.id="trainingRoom";
+    trainingRoom.name="haftKhanPractice";
+    trainingRoom.title="تمرینگاه "+link.querySelector("strong").textContent;
+    trainingRoom.src=link.href;
+    trainingRoom.onload=()=>trainingRoom?.contentWindow.focus();
+    document.body.append(trainingRoom);
+  });
+}
+window.addEventListener("message",event=>{
+  if(!trainingRoom || event.source!==trainingRoom.contentWindow)return;
+  if(event.data==="practiceGesture")playScreen.retry();
+  if(event.data?.type!=="leavePractice")return;
+  trainingRoom.remove();
+  trainingRoom=null;
+  setSound(!event.data.muted);
+  openDojo();
+});
 $("#closeDojo").onclick=()=>{
+ playScreen.cancel();
  dojo.hidden=true;home.inert=false;
  $("#labs").focus({preventScroll:true});
 };
