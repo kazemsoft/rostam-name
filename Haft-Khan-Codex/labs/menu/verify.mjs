@@ -42,7 +42,8 @@ class Element {
   focus(){}
   setAttribute(name,value){this[name]=value}
   addEventListener(type,fn){this["on"+type]=fn}
-  close(){}
+  showModal(){this.open=true}
+  close(){this.open=false}
   append(...items){this.children.push(...items)}
   get firstChild(){return this.children[0]}
   replaceChildren(...items){this.children=items}
@@ -69,19 +70,24 @@ let plays=0;
 victory.pause=()=>{victory.paused=true};
 victory.play=()=>{plays++;victory.paused=false;return Promise.resolve()};
 const storage=new Map();
+const compact=new Element(),portrait=new Element();
+compact.matches=portrait.matches=true;
 const context=vm.createContext({
   localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,v)=>storage.set(key,v)},
   sound:true,
   $,chapters,all:()=>$("#timeline").children.map(e=>e.firstChild),fa:String,
   show:(subject,title)=>{$("#heading").textContent=title},action:()=>{},
-  popup:new Element(),home:new Element(),window:new Element(),
-  document:Object.assign(new Element(),{createElement:()=>new Element()}),
+  popup:new Element(),home:new Element(),window:Object.assign(new Element(),{matchMedia:q=>q.includes("orientation")?portrait:compact}),
+  document:Object.assign(new Element(),{documentElement:new Element(),getElementById:name=>$("#"+name),createElement:()=>new Element()}),
   performance:{now:()=>now},clearTimeout,
   requestAnimationFrame:cb=>{tick=cb;return 1},cancelAnimationFrame:()=>{tick=null}
 });
-vm.runInContext(read("story.js").replace("__ADVENTURE__",'""')+"\n"+read("journey.js"),context);
+vm.runInContext(read("../mobile/viewport.js")+"\n"+read("story.js").replace("__ADVENTURE__",'""')+"\n"+read("journey.js"),context);
 $("#saveWarning").hidden=true;
+const turn=value=>{portrait.matches=value;portrait.onchange()};
 $("#begin").onclick();
+assert.equal($("#rotateScreen").open,true);
+turn(false);assert.equal($("#rotateScreen").open,false);
 const route=$("#route");
 assert.equal(route.children.length,7);
 assert.equal(route.children.filter(b=>b.className.includes("shut")).length,6);
@@ -96,7 +102,9 @@ $("#playKhan").onclick();
 assert.equal($("#journey").hidden,true);
 const advance=ms=>{now+=ms;tick?.(now)};
 voice.currentTime=1.2;
-advance(1200);$("#auto").onclick();advance(20000);
+turn(true);assert.equal(voice.paused,true);assert.equal(tick,null);
+turn(false);assert.equal(voice.paused,false);assert.equal(voice.currentTime,1.2);
+advance(1200);$("#auto").onclick();turn(true);turn(false);advance(20000);
 assert.equal(voice.paused,true);
 assert.equal($("#counter").textContent,"1 از 9");
 $("#auto").onclick();assert.equal(voice.currentTime,1.2);$("#auto").onclick();
@@ -126,9 +134,15 @@ assert.equal($("#heading").textContent,"شیر در حال دویدن به سم�
 assert.deepEqual(sent,[]);
 vm.runInContext("fight()",context);
 assert.deepEqual(sent,["resume"]);
+turn(true);turn(false);
+assert.deepEqual(sent,["resume","pause","resume"]);
+vm.runInContext("pauseGame()",context);
+turn(true);turn(false);
+assert.equal(sent.at(-1),"pause","turning back does not override manual pause");
 assert.equal(tick,null);
 assert.equal(voice.paused,true);
 vm.runInContext("toMenu();story([1],false)",context);
+turn(true);assert.equal($("#rotateScreen").open,false);turn(false);
 assert.equal(voice.file,"04-Narrator.mp3");
 $("#next").onclick();assert.equal(voice.file,"05-Rostam.mp3");
 $("#skip").onclick();assert.equal(voice.paused,true);

@@ -1,6 +1,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { addIcons } from "../labs/mobile/icons.mjs";
 
 const shared=(file,encoding="utf8")=>readFileSync(new URL("../labs/"+file,import.meta.url),encoding);
+const viewport=shared("mobile/viewport.js");
+const rotateScreen=shared("mobile/rotate.html");
+const rotateStyle=shared("mobile/rotate.css");
+const touchStyle=shared("mobile/controls.css");
 const landscape=shared("rakhsh/landscape.js");
 const arad='@font-face{font-family:Arad;src:url(data:font/woff2;base64,'+shared("menu/assets/AradVF.woff2","base64")+') format("woff2");font-weight:100 1000;font-display:swap}';
 const practiceStyle=arad+shared("training/style.css")
@@ -16,6 +21,7 @@ for (const lab of ["rostam", "rakhsh"]) {
     .replace("/* LANDSCAPE */",()=>landscape)
     .replace("__VALLEY__",shared("rakhsh/valley.webp","base64"))
     .replace("__TRAIL__",shared("rakhsh/trail.webp","base64"));
+  html=addIcons(html).replace("/* TRAINING */",()=>viewport+"\n/* TRAINING */");
   if (lab === "rakhsh") {
     const sounds = {};
     for (const name of ["roar", "neigh", "hoof", "hit", "smash"]) {
@@ -26,7 +32,8 @@ for (const lab of ["rostam", "rakhsh"]) {
       .replace("__PLAYER__",readFileSync(new URL("../menu/assets/Rakhsh.webp",directory),"base64"))
       .replace("__ENEMY__",readFileSync(new URL("../menu/assets/Lion.webp",directory),"base64"));
     adventure = html.replace("const campaign=false;", "const campaign=true;")
-      .replace("<style>",()=>"<style>"+arad);
+      .replace("<style>",()=>"<style>"+arad)
+      .replace("</style>",()=>touchStyle+"\n</style>");
   }
   if(lab==="rostam"){
     const horses=Object.entries(JSON.parse(shared("rakhsh/art.json"))).filter(([name])=>name.startsWith("horse"));
@@ -40,7 +47,8 @@ for (const lab of ["rostam", "rakhsh"]) {
       .replace("__MOUNT__",JSON.stringify(Object.fromEntries(horses)));
     html=html.replace("/* HERO */",()=>hero);
   }
-  html=html.replace("</style>",()=>practiceStyle+"\n</style>")
+  html=html.replace("</style>",()=>practiceStyle+rotateStyle+touchStyle+"\n</style>")
+    .replace("</main>",()=>"</main>"+rotateScreen)
     .replace(/<main[^>]*>/,tag=>tag+shared("training/bar.html"))
     .replace("</canvas>",()=>"</canvas>"+shared("training/coach.html"))
     .replace("/* TRAINING */",()=>shared("training/lessons.js"));
@@ -81,8 +89,10 @@ const script = lines.map(([line,speaker],i)=>
 writeFileSync(new URL("Khan-1-Storyboard-fa.txt", menu),script+"\n");
 writeFileSync(new URL("Khan-1-Narration-fa.txt", menu),lines.slice(0,9).map(([line])=>line).join("\n\n")+"\n");
 writeFileSync(new URL("Khan-1-Ending-fa.txt", menu),lines.slice(9).map(([line])=>line).join("\n\n")+"\n");
-menuHtml = menuHtml.replace("__STORY_JS__",()=>["story.js","journey.js"].map(file=>readFileSync(new URL(file,menu),"utf8")).join("\n"))
-  .replace("__STORY_CSS__",()=>["story.css","journey.css","dojo.css"].map(file=>readFileSync(new URL(file,menu),"utf8")).join("\n"));
+menuHtml = menuHtml
+  .replace("<script>",()=>rotateScreen+"<script>")
+  .replace("__STORY_JS__",()=>viewport+"\n"+["story.js","journey.js"].map(file=>readFileSync(new URL(file,menu),"utf8")).join("\n"))
+  .replace("__STORY_CSS__",()=>rotateStyle+["story.css","journey.css","dojo.css"].map(file=>readFileSync(new URL(file,menu),"utf8")).join("\n"));
 menuHtml = menuHtml.replace("__CHAPTERS__",JSON.stringify(chapters))
   .replace("__ADVENTURE__",()=>JSON.stringify(adventure).replaceAll("<","\\u003c"));
 for (const [key, file] of Object.entries(assets)) {

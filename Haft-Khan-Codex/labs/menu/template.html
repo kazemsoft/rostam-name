@@ -237,9 +237,9 @@ __STORY_CSS__
 </section>
 <section class="scene" id="battle" hidden>
  <header class="strip">
-  <button id="exitBattle" class="minor">منوی اصلی</button>
+  <button id="exitBattle" class="minor" aria-label="منوی اصلی"><svg aria-hidden="true"><use href="#house"/></svg><span>منوی اصلی</span></button>
   <h2>خان اول • نبرد رخش و شیر</h2>
-  <button id="pauseBattle" class="minor">توقف بازی</button>
+  <button id="pauseBattle" class="minor" aria-label="توقف بازی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><span>توقف بازی</span></button>
  </header>
  <div id="arena"></div>
  <div id="tip">حرکت با جهت‌نما، پرش با فاصله، لگد با <bdi>X</bdi> و جاخالی با <bdi>Shift</bdi></div>
@@ -339,7 +339,11 @@ function show(subject,title,description){
  $("#description").hidden=!description;
  $("#links").replaceChildren();
  $("#links").className="";
- if(!popup.open)popup.showModal();
+ if(!popup.open){
+   popup.showModal();
+   // A delayed battle-ready message may arrive while the phone is upright.
+   if(rotateBlocked){$("#rotateScreen").close();$("#rotateScreen").showModal()}
+ }
 }
 function action(title,href,primary=false){
  const a=document.createElement(typeof href==="string"?"a":"button");

@@ -183,6 +183,138 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
  .heroLab #instruction{max-width:59vw}
  #feedback{max-width:50%;font-size:13px}
 }
+#rotateScreen{
+  position:fixed;inset:0;margin:auto;padding:clamp(22px,6vw,48px) 15px;
+  width:min(88vw,440px);max-height:92dvh;border:1px solid #d5aa62;border-radius:22px;
+  text-align:center;color:#ffdc91;background:radial-gradient(ellipse at top,#194d53,#062830 65%);
+  box-shadow:0 12px 64px #0009,inset 0 0 0 5px #062932,inset 0 0 0 6px #b58b4f55;
+  font-family:Arad,sans-serif;
+}
+#rotateScreen::backdrop{background:#03161ce8;backdrop-filter:blur(8px)}
+#rotateScreen .turnArt{display:block;width:min(51vw,31dvh,230px);height:auto;margin:auto}
+#rotateScreen h2{font:400 clamp(29px,8.5vw,44px)/1.4 Ario,Arad,sans-serif;margin:12px 0 4px}
+#rotateScreen p{font-size:clamp(15px,4vw,20px);line-height:1.75;color:#ffefd0;margin:0 auto 20px;text-wrap:balance}
+#turnBack{font:650 16px Arad,sans-serif;color:#ffdc91;background:#042128;border:1px solid #b78a51;border-radius:12px;min-height:44px;padding:.5em 1.4em}
+@media(prefers-reduced-motion:no-preference){
+  .turnArt .phone{transform-origin:110px 84px;animation:turnPhone 3.2s ease-in-out infinite}
+  @keyframes turnPhone{0%,14%,100%{transform:rotate(-90deg)}44%,82%{transform:rotate(0)}}
+}
+.touchArt{display:none}
+.handheld body{
+  --edge-l:max(3vw,calc(env(safe-area-inset-left) + 10px));
+  --edge-r:max(3vw,calc(env(safe-area-inset-right) + 10px));
+  --floor:max(5.5dvh,calc(env(safe-area-inset-bottom) + 6px));
+  --unit:clamp(46px,min(15.7dvh,8.1vw),90px);
+  --gap:calc(.21 * var(--unit));
+  --rim:#f7dca47d;
+  overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;
+}
+.handheld main{position:relative;grid-template-rows:auto minmax(0,1fr)}
+.handheld .academy{padding: max(4px,env(safe-area-inset-top)) var(--edge-r) 4px var(--edge-l)}
+.handheld .academy a,.handheld .academy button,.handheld #free{font-size:clamp(12px,3.55dvh,18px);padding:.35em .72em;min-height:32px}
+.handheld .chapter h1{font-size:clamp(18px,5.5dvh,32px)}
+.handheld #counter{font-size:clamp(12px,3.5dvh,18px)}
+.handheld .coach,.handheld .heroLab .coach,.handheld .stage[data-air=true] .coach{
+  width:54vw;gap:1.1dvh;top:5%;line-height:1.45
+}
+.handheld #skill,.handheld .heroLab #skill{font-size:clamp(21px,6.8dvh,44px)}
+.handheld #instruction,.handheld .heroLab #instruction{font-size:clamp(14px,4.35dvh,26px);max-width:100%}
+.handheld #steps{gap:.65vw}
+.handheld #steps i{width:min(2.4vw,27px);height:clamp(3px,.75dvh,5px)}
+.handheld #keys,.handheld .controls .pad b,.handheld #sound span,.handheld #heroSound span{display:none}
+.handheld .vigor{left:var(--edge-l);top:4%;min-width:0;width:18vw;padding:.38em .6em;font-size:clamp(11px,3.25dvh,18px);line-height:1.4}
+.handheld .vigor meter{height:9px}
+.handheld #feedback{top:calc(4% + clamp(63px,17dvh,100px));left:var(--edge-l);transform:none;bottom:auto;max-width:24vw;font-size:clamp(12px,3.5dvh,18px);pointer-events:none}
+.handheld #free{right:var(--edge-r);top:4%;bottom:auto}
+.handheld nav.controls{
+  position:absolute;z-index:3;inset:0;display:block;padding:0;
+  background:none;border:0;pointer-events:none;
+}
+.handheld nav.controls .cluster{
+  position:absolute;bottom:var(--floor);display:flex;align-items:end;gap:var(--gap);
+}
+.handheld .cluster:first-child{left:var(--edge-l)}
+.handheld .cluster:last-child{right:var(--edge-r)}
+.handheld nav.controls .pad,.handheld #heroSound{
+  --size:var(--unit);
+  position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  width:var(--size);height:var(--size);min-width:0;min-height:0;gap:0;flex:none;
+  margin:0;padding:0;line-height:1.15;touch-action:none;border-radius:50%;
+  color:#fff5daed;border:1.5px solid var(--rim);background:radial-gradient(ellipse at 42% 18%,#38606780,#02151d94 83%);
+  box-shadow:inset 0 0 0 3px #0e202839,inset 0 0 0 4px #fff3cc38,0 3px 9px #00131dab;
+}
+.handheld nav.controls .pad span{font:680 clamp(10px,2.95dvh,16px)/1 Arad,sans-serif;text-shadow:0 1px 3px #000;white-space:nowrap}
+.handheld .touchArt{display:block;width:52%;height:52%;filter:drop-shadow(0 2px 2px #031820aa)}
+.handheld .pad>*{pointer-events:none}
+.handheld nav.controls .cluster:first-child .pad{
+  --size:calc(var(--unit) * 1.18);border-radius:38% 50% 50% 38%;
+}
+.handheld nav.controls .cluster:first-child .pad:last-child{border-radius:50% 38% 38% 50%}
+.handheld .cluster:first-child span,.handheld .campaign .controls .cluster span{display:none}
+.handheld .cluster:first-child .touchArt{width:68%;height:68%}
+.handheld nav.controls [data-action=jump]{order:4;--size:calc(var(--unit)*1.32)}
+.handheld nav.controls [data-action=kick],.handheld nav.controls [data-action=attack]{
+  --size:calc(var(--unit)*1.1);background:radial-gradient(ellipse at 50% 15%,#b47636a6,#421d14a3 80%)
+}
+.handheld nav.controls [data-action=power]{background:radial-gradient(ellipse at top,#bd642ba3,#62232693);color:#ffe09f}
+.handheld nav.controls [data-action=guard]{background:radial-gradient(ellipse at top,#3388a78c,#05284396)}
+.handheld nav.controls .cluster [data-action=kick]{margin-bottom:calc(var(--unit)*.34)}
+.handheld .campaign nav.controls .cluster:last-child{gap:calc(var(--unit)*.15)}
+@media(max-width:600px){
+  .handheld .campaign nav.controls .cluster:last-child{gap:3px}
+  .handheld .campaign nav.controls .cluster:last-child .pad{--size:var(--unit)}
+  .handheld .campaign nav.controls .cluster:last-child .pad[data-action=jump]{--size:calc(var(--unit)*1.15)}
+}
+.handheld .heroLab nav.controls .cluster:last-child{
+  display:grid;grid-template-columns:var(--unit) calc(var(--unit)*1.1) calc(var(--unit)*1.32);
+  justify-items:center;row-gap:calc(var(--unit)*.66)
+}
+.handheld .heroLab .cluster [data-action=mount]{grid-area:1/1}
+.handheld .heroLab .cluster [data-action=guard]{grid-area:1/2}
+.handheld .heroLab .cluster [data-action=power]{grid-area:1/3}
+.handheld .heroLab .cluster [data-action=dodge]{grid-area:2/1}
+.handheld .heroLab .cluster [data-action=attack]{grid-area:2/2}
+.handheld .heroLab .cluster [data-action=jump]{grid-area:2/3}
+.handheld nav.controls .pad.suggest{
+  background:radial-gradient(ellipse at 50% 12%,#b88039cf,#4c2912db);
+  border:2px solid #ffde82;color:#fff4c4;
+  box-shadow:0 0 0 3px #ffbf464d,0 0 18px #ffbd497d,inset 0 0 0 3px #fff29847;
+}
+.handheld nav.controls .suggest:after{
+  content:"";position:absolute;bottom:calc(100% + 6px);left:50%;pointer-events:none;
+  width:calc(var(--unit)*.45);height:calc(var(--unit)*.41);
+  background:linear-gradient(#fffad3,#ffb431);
+  clip-path:polygon(35% 0,65% 0,65% 44%,100% 37%,50% 100%,0 37%,35% 44%);
+  transform:translateX(-50%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .handheld .suggest:after{animation:pointToControl .8s ease-in-out infinite alternate}
+ @keyframes pointToControl{to{transform:translate(-50%,-20%)}}
+}
+.handheld nav.controls .pad:is(.engaged,:active){
+  background:#da9d45d6;color:#fffbeb;border-color:#fff4bf;transform:scale(.94);box-shadow:0 0 22px #ffc66488
+}
+.handheld #sound,.handheld #heroSound{
+  position:absolute;bottom:max(2.8dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  --size:clamp(38px,10.5dvh,54px);color:#ffefcfcc;background:#08222c80;
+}
+.handheld .mute,.handheld [aria-pressed=false] .waves{display:none}
+.handheld [aria-pressed=false] .mute{display:block}
+.handheld .campaign main{width:100%;height:100dvh;padding:0}
+.handheld .campaign .stage{height:100%;border:0;border-radius:0;touch-action:none}
+.handheld .campaign .stage:before{display:none}
+.handheld .campaign .duel{
+  --portrait:clamp(42px,12dvh,85px);top:max(3dvh,env(safe-area-inset-top));
+  left:var(--edge-l);right:var(--edge-r)
+}
+.handheld .campaign .life{height:clamp(12px,3.8dvh,22px)}
+.handheld .campaign .camp{font-size:clamp(10px,3dvh,17px);padding:.32em .45em}
+.handheld .campaign .campStats span{display:block}
+.handheld .campaign .message{
+  bottom:auto;top:calc(max(3dvh,env(safe-area-inset-top)) + clamp(53px,14dvh,92px));inset-inline:23%;
+}
+.handheld .campaign .message span{font-size:clamp(11px,3.4dvh,18px);padding:.24em .85em;background:#08212c9e;border-color:#f5d3994f}
 
 </style>
 </head>
@@ -236,18 +368,37 @@ kbd{font:740 1em/1.1 Arad,Arial,sans-serif;padding:.24em .55em;border-radius:.32
 </section>
 <nav class="controls" aria-label="کنترل‌های رخش">
   <div class="cluster">
-    <button class="pad" data-input="left" aria-label="حرکت به چپ" type="button"><b aria-hidden="true">‹</b><span>چپ</span></button>
-    <button class="pad" data-input="right" aria-label="حرکت به راست" type="button"><b aria-hidden="true">›</b><span>راست</span></button>
+    <button data-action="left" class="pad" data-input="left" aria-label="حرکت به چپ" type="button"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M37 9 10 24l27 15-6-15Z" fill="currentColor"/><path d="m23 10-17 10m17 18L6 28" stroke-width="2"/></svg><b aria-hidden="true">‹</b><span>چپ</span></button>
+    <button data-action="right" class="pad" data-input="right" aria-label="حرکت به راست" type="button"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><g transform="translate(48) scale(-1 1)"><path d="M37 9 10 24l27 15-6-15Z" fill="currentColor"/><path d="m23 10-17 10m17 18L6 28" stroke-width="2"/></g></svg><b aria-hidden="true">›</b><span>راست</span></button>
   </div>
-  <button class="pad" id="sound" type="button" aria-label="صدای بازی" aria-pressed="true"><b id="speaker" aria-hidden="true">🔊</b><span>صدا</span></button>
+  <button data-action="sound" class="pad" id="sound" type="button" aria-label="صدای بازی" aria-pressed="true"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M5 19h8l10-9v28l-10-9H5Z" fill="currentColor"/><path class="waves" d="M30 16q8 8 0 16m6-22q14 14 0 28"/><path class="mute" d="m30 18 12 12m0-12L30 30"/></svg><b id="speaker" aria-hidden="true">🔊</b><span>صدا</span></button>
   <div class="cluster">
-    <button class="pad" data-input="jump" aria-label="پرش" type="button"><b aria-hidden="true">↑</b><span>پرش</span></button>
-    <button class="pad" data-input="dodge" aria-label="جاخالی" type="button"><b aria-hidden="true">»</b><span>جاخالی</span></button>
-    <button class="pad" data-input="kick" aria-label="لگد با دو سم عقب" type="button"><b aria-hidden="true">✹</b><span>لگد</span></button>
+    <button data-action="jump" class="pad" data-input="jump" aria-label="پرش" type="button"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M5 24 24 5l19 19-14-6v15H19V18Z" fill="currentColor"/><path d="M9 33Q24 47 39 33M15 42l-4 2m22-2 4 2"/></svg><b aria-hidden="true">↑</b><span>پرش</span></button>
+    <button data-action="dodge" class="pad" data-input="dodge" aria-label="جاخالی" type="button"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="m12 11 14 13-14 13M25 11l14 13-14 13" stroke-width="5"/><path d="M4 20h8M1 26h14M5 32h5" stroke-width="2"/></svg><b aria-hidden="true">»</b><span>جاخالی</span></button>
+    <button data-action="kick" class="pad" data-input="kick" aria-label="لگد با دو سم عقب" type="button"><svg class="touchArt" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><g transform="rotate(-32 24 24)"><path d="M12 37C-2-2 50-2 36 37l-7-2C42 5 6 6 19 35Z" fill="currentColor"/><path d="M10 38h10m8 0h10"/><path stroke="#62421d" d="M11 23v1m26-1v1M16 13v.5m16-.5v.5"/></g><path d="m36 7 3-4m1 11 5-2m-5 8 4 2"/></svg><b aria-hidden="true">✹</b><span>لگد</span></button>
   </div>
 </nav>
 <p class="help">جهت را نگه دار تا رخش بدود. برای پرش دوگانه، دو بار پرش بزن یا آن را نگه دار.<br>فاصله برای پرش، <bdi>X</bdi> برای لگد و <bdi>Shift</bdi> برای جاخالی</p>
-</main>
+</main><dialog id="rotateScreen" aria-labelledby="turnTitle" aria-describedby="turnHint" dir="rtl">
+  <svg class="turnArt" viewBox="0 0 220 168" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M37 69Q44 26 94 18L82 10M94 18l-9 13M183 99q-7 43-57 51l12 8m-12-8 9-13"/>
+      <g class="phone">
+        <rect x="44" y="46" width="132" height="76" rx="11" fill="#052733"/>
+        <rect x="53" y="53" width="110" height="62" rx="4" stroke-width="1.5" fill="#144450"/>
+        <path d="M169 80v8"/>
+        <circle cx="130" cy="72" r="10" stroke="none" fill="#ffe4a1"/>
+        <path d="m55 94 32-27 31 27 16-11 27 17v13H55Z" fill="#347477" stroke="none"/>
+        <path d="m73 79 14-12 15 13-15-6-4 4-2-2Z" fill="#fff1d2" stroke="none"/>
+        <path d="M55 99q22-16 51 3 28-14 55-4v15H55Z" fill="#08252e" stroke="none"/>
+      </g>
+    </g>
+  </svg>
+  <h2 id="turnTitle">گوشی را افقی بگیر</h2>
+  <p id="turnHint">برای ادامهٔ بازی، گوشی را به پهلو بچرخان.</p>
+  <button type="button" id="turnBack">بازگشت به منو</button>
+</dialog>
+
 <script>
 (() => {
 "use strict";
@@ -543,7 +694,7 @@ async function playSound(name,volume=1,rate=1,cooldown=0){
   if(!soundEnabled || !clips[name] || worldTime<nextSound[name]) return;
   nextSound[name]=worldTime+cooldown;
   const buffer=await clips[name];
-  if(!buffer || !soundEnabled || document.hidden) return;
+  if(!buffer || !soundEnabled || document.hidden || rotateBlocked || paused) return;
   const source=audioContext.createBufferSource(), gain=audioContext.createGain();
   source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=volume;
   source.connect(gain);gain.connect(audioContext.destination);
@@ -644,6 +795,7 @@ byId("scenario").addEventListener("click",event=>{
 window.addEventListener("keydown",event=>{
   if(event.ctrlKey || event.metaKey || event.altKey) return;
   if(event.code==="Space" && event.target instanceof HTMLButtonElement && !event.target.dataset.input) return;
+  if(rotateBlocked)return;
   const action=keyMap[event.code];
   if(!action) return;
   event.preventDefault();
@@ -655,7 +807,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInput
 for(const button of controls){
   const action=button.dataset.input;
   button.addEventListener("pointerdown",event=>{
-    if(event.button!==0) return;
+    if(rotateBlocked || event.button!==0) return;
     event.preventDefault();
     pointers.set(event.pointerId,action);
     button.setPointerCapture(event.pointerId);
@@ -669,7 +821,7 @@ for(const button of controls){
     });
   }
   button.addEventListener("click",event=>{
-    if(event.detail!==0 || !player) return;
+    if(rotateBlocked || event.detail!==0 || !player) return;
     if(action==="left" || action==="right"){
       player.face=action==="left"?-1:1;
       player.vx=125*player.face;
@@ -1390,12 +1542,44 @@ function drawEffects(){
   }
   ctx.globalAlpha=1;
 }
+// The menu owns rotation during a campaign. The game iframe only needs the touch layout.
+const playWindow=window.frameElement?.hasAttribute("srcdoc") ? window.parent : window;
+const compactView=playWindow.matchMedia?.("(pointer: coarse), (max-width: 820px), (max-width: 1100px) and (max-height: 600px)");
+const upright=window.matchMedia?.("(orientation: portrait)");
+const handheld=()=>!!compactView?.matches;
+let rotateBlocked=false;
+function setTouchLayout(){
+  document.documentElement.classList.toggle("handheld",handheld());
+}
+if(compactView){
+  setTouchLayout();
+  compactView.addEventListener("change",setTouchLayout);
+}
+function landscapeGate(onChange,onBack){
+  if(!compactView)return ()=>{};
+  const dialog=document.getElementById("rotateScreen");
+  let active=false;
+  function sync(){
+    const block=active && handheld() && upright.matches;
+    if(block===rotateBlocked)return;
+    rotateBlocked=block;
+    if(block)dialog.showModal();
+    else dialog.close();
+    onChange(block);
+  }
+  dialog.addEventListener("cancel",e=>e.preventDefault());
+  document.getElementById("turnBack").onclick=onBack;
+  upright.addEventListener("change",sync);
+  compactView.addEventListener("change",sync);
+  return enabled=>{active=enabled;sync()};
+}
+
 // Both actors report the result of a physics step, never a raw key press.
 const practicePlatforms=[720,2180,3730,6020,7620,9500,11200,13280,14500].map(x=>({x,w:148,y:groundAt(x+74)-59}));
 const lessons=horse?["move","run","jump","double","dodge","hit","air","stomp"]:["move","run","jump","double","dodge","hit","air","guard","power","mount","ride","dismount"];
 const faNumber=n=>n.toLocaleString("fa-IR");
 const padName=pad=>pad.dataset.input||pad.dataset.control;
-let lesson=0,success=0,touch=window.matchMedia?.("(pointer:coarse)").matches??false;
+let lesson=0,success=0,touch=handheld();
 let leftWalk=0,rightWalk=0,sprint=0,wasAir=false,wasDodging=false,wasStriking=false;
 let target=null,retryAfter=0,displayKey="",freePlay=false,wasDouble=false;
 let freeTargets=[];
@@ -1404,7 +1588,7 @@ const currentSkill=()=>freePlay?"free":lessons[lesson]||"done";
 const attackKey=horse?"kick":"attack";
 const attackLabel=horse?"لگد":"ضربه";
 const prompts={
-  move:["حرکت","به چپ و راست حرکت کن.",["left","right"]],
+  move:["حرکت","به چپ و راست حرکت کن.",["left","right"],"با دو پیکان پایین صفحه، به چپ و راست برو."],
   left:["حرکت به چپ","حالا کمی به چپ برو.",["left"]],
   right:["حرکت به راست","حالا کمی به راست برو.",["right"]],
   run:[horse?"تاختن":"دویدن",horse?"یکی از جهت‌ها را نگه دار تا رخش بتازد.":"یکی از جهت‌ها را نگه دار تا رستم بدود.",["left","right"]],
@@ -1415,8 +1599,8 @@ const prompts={
   air:[horse?"لگد هوایی":"ضربهٔ هوایی","اول بپر، سپس در هوا "+attackLabel+" بزن.",["jump",attackKey]],
   stomp:["ضربهٔ فرود","به سوی جعبه بپر و روی آن فرود بیا. لگد نزن.",["jump"]],
   guard:["دفاع","کلید دفاع را نگه دار تا توپ را برگردانی.",["guard"],"دکمهٔ دفاع را نگه دار تا توپ را برگردانی."],
-  power:["ضربهٔ سهمگین","گرز را با ده برابر نیرو فرود بیاور. هزینهٔ ضربه ۶۰ توان است.",["power"]],
-  mount:["سوار شدن","رخش را صدا بزن و سوار شو.",["mount"]],
+  power:["ضربهٔ سهمگین","گرز را با ده برابر نیرو فرود بیاور. هزینهٔ ضربه ۶۰ توان است.",["power"],"دکمهٔ صاعقه را بزن. این ضربه ۶۰ توان می‌گیرد."],
+  mount:["سوار شدن","رخش را صدا بزن و سوار شو.",["mount"],"روی زمین دکمهٔ سواری را بزن تا رخش بیاید."],
   ride:["سواری","یکی از جهت‌ها را نگه دار تا با رخش بتازی.",["left","right"]],
   dismount:["پیاده شدن","روی زمین، دوباره کلید سواری را بزن.",["mount"],"روی زمین، دکمهٔ پیاده شدن را بزن."],
   done:["آفرین!","همهٔ حرکت‌ها را یاد گرفتی. حالا آزادانه تمرین کن.",[]],
@@ -1439,6 +1623,14 @@ function renderLesson(){
   if(key==="move")key=leftWalk>=55?"right":rightWalk>=55?"left":"move";
   let [title,line,pads,mobile]=prompts[key];
   if(touch && mobile)line=mobile;
+  if(touch && key==="air"){
+    if(grounded()){
+      pads=["jump"];
+      line="اول بپر، بعد در هوا "+attackLabel+" بزن.";
+    }else{
+      pads=[attackKey];line="حالا در هوا "+attackLabel+" بزن!";
+    }
+  }
   const dx=target?target.x-player.x:0;
   if((key==="hit" || key==="power") && target && (Math.abs(dx)>115 || dx*player.face<0)){
     const side=dx>0?"راست":"چپ";
@@ -1471,7 +1663,7 @@ function renderLesson(){
   const labels=touch?{left:"چپ",right:"راست",jump:"پرش",dodge:"جاخالی",attack:"ضربه",kick:"لگد",guard:"دفاع",power:"سهمگین",mount:key==="dismount"?"پیاده شو":"سواری"}:
     {left:"←",right:"→",jump:"Space",dodge:"Shift",kick:"X",attack:"X",guard:"C",power:"Q",mount:"E"};
   const separator=key==="air"?"➜":key==="stomp"?"+":key==="double"?"➜":key==="run" || key==="ride"?"یا":"";
-  byId("keys").innerHTML=pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
+  byId("keys").innerHTML=handheld()?"":pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
   byId("free").textContent=finished?"آموزش گام‌به‌گام":"تمرین آزاد";
   stage.dataset.coach=success||key==="done"?"success":key;
   for(const pad of controls)pad.classList.toggle("suggest",pads.includes(padName(pad)));
@@ -1552,26 +1744,45 @@ function teach(dt){
   renderLesson();
 }
 if(training){
-byId("changeHero").onclick=event=>{
-  const muted=horse?!soundEnabled:!heroSoundEnabled;
-  event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
-};
-byId("restart").onclick=()=>{reset();byId("restart").blur()};
-byId("free").onclick=()=>{
-  if(freePlay||lesson===lessons.length)reset();
-  else{freePlay=true;success=0;renderLesson()}
-  byId("free").blur();
-};
-function setInterface(isTouch){
-  if(isTouch!==touch){touch=isTouch;renderLesson()}
-}
-window.addEventListener("keydown",event=>{
-  if(keyMap[event.code])setInterface(false);
-  if(event.code==="Escape")byId("changeHero").click();
-});
-for(const button of controls){
-  button.addEventListener("pointerdown",()=>setInterface(true));
-}
+  byId("changeHero").onclick=event=>{
+    const muted=horse?!soundEnabled:!heroSoundEnabled;
+    event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
+  };
+  byId("restart").onclick=()=>{reset();byId("restart").blur()};
+  byId("free").onclick=()=>{
+    if(freePlay||lesson===lessons.length)reset();
+    else{freePlay=true;success=0;renderLesson()}
+    byId("free").blur();
+  };
+  function setInterface(isTouch){
+    if(isTouch===touch)return;
+    touch=isTouch;
+    if(player)renderLesson();
+  }
+  window.addEventListener("keydown",event=>{
+    if(rotateBlocked)return;
+    if(keyMap[event.code])setInterface(handheld());
+    if(event.code==="Escape")byId("changeHero").click();
+  });
+  for(const button of controls){
+    button.addEventListener("pointerdown",()=>setInterface(true));
+  }
+  compactView?.addEventListener("change",()=>{displayKey="";setInterface(handheld())});
+  byId("turnBack").textContent="انتخاب شخصیت";
+  const requireLandscape=landscapeGate(blocked=>{
+    lastFrame=accumulator=0;
+    if(blocked){
+      if(horse){clearInputs();silence()}
+      else clearControls();
+      if(player){
+        player.jumpBuffer=player.dodgeBuffer=0;
+        if(horse)player.kickBuffer=0;
+        else player.attackBuffer=0;
+      }
+    }
+    if(!horse && mix)mix.gain.value=blocked || !heroSoundEnabled?0:1;
+  },()=>byId("changeHero").click());
+  requireLandscape(true);
 }
 function resizePractice(){
   const density=Math.min(2,window.devicePixelRatio || 1);
@@ -1650,6 +1861,7 @@ function followHorse(elapsed){
   camera=clamp(lerp(center,target,ease)-viewWidth/2,0,W-viewWidth);
 }
 function frame(now){
+  if(rotateBlocked){requestAnimationFrame(frame);return}
   const elapsed=lastFrame?Math.min(.045,(now-lastFrame)/1000):0;
   lastFrame=now;accumulator+=elapsed;
   while(accumulator>=STEP){step(STEP);accumulator-=STEP;}
@@ -1700,7 +1912,10 @@ function start(){
     document.body.classList.add("campaign");
     window.addEventListener("message",e=>{
       if(e.source!==window.parent)return;
-      if(e.data==="pause"){paused=true;clearInputs();silence();}
+      if(e.data==="pause"){
+        paused=true;clearInputs();silence();
+        player.jumpBuffer=player.dodgeBuffer=player.kickBuffer=0;
+      }
       if(e.data==="resume"){paused=false;lastFrame=0;}
       if(e.data==="mute" && soundEnabled) byId("sound").click();
     });

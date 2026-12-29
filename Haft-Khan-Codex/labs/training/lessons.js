@@ -3,7 +3,7 @@ const practicePlatforms=[720,2180,3730,6020,7620,9500,11200,13280,14500].map(x=>
 const lessons=horse?["move","run","jump","double","dodge","hit","air","stomp"]:["move","run","jump","double","dodge","hit","air","guard","power","mount","ride","dismount"];
 const faNumber=n=>n.toLocaleString("fa-IR");
 const padName=pad=>pad.dataset.input||pad.dataset.control;
-let lesson=0,success=0,touch=window.matchMedia?.("(pointer:coarse)").matches??false;
+let lesson=0,success=0,touch=handheld();
 let leftWalk=0,rightWalk=0,sprint=0,wasAir=false,wasDodging=false,wasStriking=false;
 let target=null,retryAfter=0,displayKey="",freePlay=false,wasDouble=false;
 let freeTargets=[];
@@ -12,7 +12,7 @@ const currentSkill=()=>freePlay?"free":lessons[lesson]||"done";
 const attackKey=horse?"kick":"attack";
 const attackLabel=horse?"لگد":"ضربه";
 const prompts={
-  move:["حرکت","به چپ و راست حرکت کن.",["left","right"]],
+  move:["حرکت","به چپ و راست حرکت کن.",["left","right"],"با دو پیکان پایین صفحه، به چپ و راست برو."],
   left:["حرکت به چپ","حالا کمی به چپ برو.",["left"]],
   right:["حرکت به راست","حالا کمی به راست برو.",["right"]],
   run:[horse?"تاختن":"دویدن",horse?"یکی از جهت‌ها را نگه دار تا رخش بتازد.":"یکی از جهت‌ها را نگه دار تا رستم بدود.",["left","right"]],
@@ -23,8 +23,8 @@ const prompts={
   air:[horse?"لگد هوایی":"ضربهٔ هوایی","اول بپر، سپس در هوا "+attackLabel+" بزن.",["jump",attackKey]],
   stomp:["ضربهٔ فرود","به سوی جعبه بپر و روی آن فرود بیا. لگد نزن.",["jump"]],
   guard:["دفاع","کلید دفاع را نگه دار تا توپ را برگردانی.",["guard"],"دکمهٔ دفاع را نگه دار تا توپ را برگردانی."],
-  power:["ضربهٔ سهمگین","گرز را با ده برابر نیرو فرود بیاور. هزینهٔ ضربه ۶۰ توان است.",["power"]],
-  mount:["سوار شدن","رخش را صدا بزن و سوار شو.",["mount"]],
+  power:["ضربهٔ سهمگین","گرز را با ده برابر نیرو فرود بیاور. هزینهٔ ضربه ۶۰ توان است.",["power"],"دکمهٔ صاعقه را بزن. این ضربه ۶۰ توان می‌گیرد."],
+  mount:["سوار شدن","رخش را صدا بزن و سوار شو.",["mount"],"روی زمین دکمهٔ سواری را بزن تا رخش بیاید."],
   ride:["سواری","یکی از جهت‌ها را نگه دار تا با رخش بتازی.",["left","right"]],
   dismount:["پیاده شدن","روی زمین، دوباره کلید سواری را بزن.",["mount"],"روی زمین، دکمهٔ پیاده شدن را بزن."],
   done:["آفرین!","همهٔ حرکت‌ها را یاد گرفتی. حالا آزادانه تمرین کن.",[]],
@@ -47,6 +47,14 @@ function renderLesson(){
   if(key==="move")key=leftWalk>=55?"right":rightWalk>=55?"left":"move";
   let [title,line,pads,mobile]=prompts[key];
   if(touch && mobile)line=mobile;
+  if(touch && key==="air"){
+    if(grounded()){
+      pads=["jump"];
+      line="اول بپر، بعد در هوا "+attackLabel+" بزن.";
+    }else{
+      pads=[attackKey];line="حالا در هوا "+attackLabel+" بزن!";
+    }
+  }
   const dx=target?target.x-player.x:0;
   if((key==="hit" || key==="power") && target && (Math.abs(dx)>115 || dx*player.face<0)){
     const side=dx>0?"راست":"چپ";
@@ -79,7 +87,7 @@ function renderLesson(){
   const labels=touch?{left:"چپ",right:"راست",jump:"پرش",dodge:"جاخالی",attack:"ضربه",kick:"لگد",guard:"دفاع",power:"سهمگین",mount:key==="dismount"?"پیاده شو":"سواری"}:
     {left:"←",right:"→",jump:"Space",dodge:"Shift",kick:"X",attack:"X",guard:"C",power:"Q",mount:"E"};
   const separator=key==="air"?"➜":key==="stomp"?"+":key==="double"?"➜":key==="run" || key==="ride"?"یا":"";
-  byId("keys").innerHTML=pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
+  byId("keys").innerHTML=handheld()?"":pads.map(name=>"<kbd>"+labels[name]+"</kbd>").join(separator);
   byId("free").textContent=finished?"آموزش گام‌به‌گام":"تمرین آزاد";
   stage.dataset.coach=success||key==="done"?"success":key;
   for(const pad of controls)pad.classList.toggle("suggest",pads.includes(padName(pad)));
@@ -160,26 +168,45 @@ function teach(dt){
   renderLesson();
 }
 if(training){
-byId("changeHero").onclick=event=>{
-  const muted=horse?!soundEnabled:!heroSoundEnabled;
-  event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
-};
-byId("restart").onclick=()=>{reset();byId("restart").blur()};
-byId("free").onclick=()=>{
-  if(freePlay||lesson===lessons.length)reset();
-  else{freePlay=true;success=0;renderLesson()}
-  byId("free").blur();
-};
-function setInterface(isTouch){
-  if(isTouch!==touch){touch=isTouch;renderLesson()}
-}
-window.addEventListener("keydown",event=>{
-  if(keyMap[event.code])setInterface(false);
-  if(event.code==="Escape")byId("changeHero").click();
-});
-for(const button of controls){
-  button.addEventListener("pointerdown",()=>setInterface(true));
-}
+  byId("changeHero").onclick=event=>{
+    const muted=horse?!soundEnabled:!heroSoundEnabled;
+    event.currentTarget.href="../menu/index.html"+(muted?"?mute=1":"")+"#training";
+  };
+  byId("restart").onclick=()=>{reset();byId("restart").blur()};
+  byId("free").onclick=()=>{
+    if(freePlay||lesson===lessons.length)reset();
+    else{freePlay=true;success=0;renderLesson()}
+    byId("free").blur();
+  };
+  function setInterface(isTouch){
+    if(isTouch===touch)return;
+    touch=isTouch;
+    if(player)renderLesson();
+  }
+  window.addEventListener("keydown",event=>{
+    if(rotateBlocked)return;
+    if(keyMap[event.code])setInterface(handheld());
+    if(event.code==="Escape")byId("changeHero").click();
+  });
+  for(const button of controls){
+    button.addEventListener("pointerdown",()=>setInterface(true));
+  }
+  compactView?.addEventListener("change",()=>{displayKey="";setInterface(handheld())});
+  byId("turnBack").textContent="انتخاب شخصیت";
+  const requireLandscape=landscapeGate(blocked=>{
+    lastFrame=accumulator=0;
+    if(blocked){
+      if(horse){clearInputs();silence()}
+      else clearControls();
+      if(player){
+        player.jumpBuffer=player.dodgeBuffer=0;
+        if(horse)player.kickBuffer=0;
+        else player.attackBuffer=0;
+      }
+    }
+    if(!horse && mix)mix.gain.value=blocked || !heroSoundEnabled?0:1;
+  },()=>byId("changeHero").click());
+  requireLandscape(true);
 }
 function resizePractice(){
   const density=Math.min(2,window.devicePixelRatio || 1);

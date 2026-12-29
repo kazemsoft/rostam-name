@@ -5,6 +5,25 @@ const voice=$("#narrator");
 let followingVoice=false,stalled=0;
 let sequence=[],cursor=0,mode="",running=false,timer=0,lastTick=0,elapsed=0;
 let game=null,battleState="";
+let resumeStory=false;
+const requireLandscape=landscapeGate(blocked=>{
+  if(blocked){
+    resumeStory=running;
+    if(running)setPlaying(false);
+    if(battleState==="playing")tellGame("pause");
+  }else{
+    if(resumeStory && !comic.hidden && !document.hidden)setPlaying(true);
+    resumeStory=false;
+    if(battleState==="playing"){
+      if(document.hidden)pauseGame();
+      else tellGame("resume");
+    }
+  }
+},()=>{
+  resumeStory=false;
+  setPlaying(false);stopVoice();comic.hidden=true;
+  journey.hidden=true;toMenu();
+});
 function art(element,n){
   element.dataset.sheet=Math.floor(n/9);
   element.style.backgroundPosition=(n%3*50)+"% "+(Math.floor(n/3)%3*50)+"%";
@@ -143,6 +162,7 @@ function stopVictory(){
   popup.classList.remove("victory","warning");
 }
 function launch(){
+  requireLandscape(true);
   stopVictory();
   popup.close();home.inert=true;
   battleState="loading";battle.hidden=false;
@@ -153,14 +173,15 @@ function launch(){
 }
 function toMenu(){
   stopVictory();
+  battleState="";requireLandscape(false);
   game=null;$("#arena").replaceChildren();
-  battleState="";popup.close();battle.hidden=true;home.inert=false;
+  popup.close();battle.hidden=true;home.inert=false;
   $("#begin").focus({preventScroll:true});
 }
 function fight(){
   popup.classList.remove("warning");
   popup.close();battleState="playing";
-  tellGame("resume");game.contentWindow.focus();
+  if(!rotateBlocked){tellGame("resume");game.contentWindow.focus()}
 }
 function pauseGame(){
   if(battleState!=="playing")return;
@@ -210,7 +231,7 @@ document.addEventListener("visibilitychange",()=>{
   pauseGame();
 });
 document.addEventListener("keydown",event=>{
-  if(popup.open)return;
+  if(rotateBlocked || popup.open)return;
   if(!comic.hidden){
     const command={ArrowLeft:"#next",ArrowRight:"#prev",Escape:"#leave",Space:"#auto"}[event.code];
     if(command){event.preventDefault();if(!event.repeat)$(command).click()}

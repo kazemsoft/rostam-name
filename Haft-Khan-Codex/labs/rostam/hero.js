@@ -31,7 +31,7 @@ function cue(name,volume=1,rate=1,delay=0){
 }
 function showSound(){
   const button=byId("heroSound");
-  button.textContent=heroSoundEnabled?"صدا روشن":"صدا خاموش";
+  byId("soundLabel").textContent=heroSoundEnabled?"صدا روشن":"صدا خاموش";
   button.setAttribute("aria-pressed",String(heroSoundEnabled));
 }
 if(training){

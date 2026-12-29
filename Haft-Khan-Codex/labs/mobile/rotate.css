@@ -1,0 +1,16 @@
+#rotateScreen{
+  position:fixed;inset:0;margin:auto;padding:clamp(22px,6vw,48px) 15px;
+  width:min(88vw,440px);max-height:92dvh;border:1px solid #d5aa62;border-radius:22px;
+  text-align:center;color:#ffdc91;background:radial-gradient(ellipse at top,#194d53,#062830 65%);
+  box-shadow:0 12px 64px #0009,inset 0 0 0 5px #062932,inset 0 0 0 6px #b58b4f55;
+  font-family:Arad,sans-serif;
+}
+#rotateScreen::backdrop{background:#03161ce8;backdrop-filter:blur(8px)}
+#rotateScreen .turnArt{display:block;width:min(51vw,31dvh,230px);height:auto;margin:auto}
+#rotateScreen h2{font:400 clamp(29px,8.5vw,44px)/1.4 Ario,Arad,sans-serif;margin:12px 0 4px}
+#rotateScreen p{font-size:clamp(15px,4vw,20px);line-height:1.75;color:#ffefd0;margin:0 auto 20px;text-wrap:balance}
+#turnBack{font:650 16px Arad,sans-serif;color:#ffdc91;background:#042128;border:1px solid #b78a51;border-radius:12px;min-height:44px;padding:.5em 1.4em}
+@media(prefers-reduced-motion:no-preference){
+  .turnArt .phone{transform-origin:110px 84px;animation:turnPhone 3.2s ease-in-out infinite}
+  @keyframes turnPhone{0%,14%,100%{transform:rotate(-90deg)}44%,82%{transform:rotate(0)}}
+}

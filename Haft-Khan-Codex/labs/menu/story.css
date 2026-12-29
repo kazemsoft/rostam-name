@@ -97,3 +97,15 @@ body:has(#battle:not([hidden])) .frame{display:none}
  #words,.single #words{font-size:15px}
  #timeline{margin-bottom:1vh}
 }
+.handheld #battle{display:block;padding:0}
+.handheld #battle #arena{height:100%}
+.handheld #battle .strip{
+  position:absolute;z-index:1;bottom:max(2.8dvh,env(safe-area-inset-bottom));left:50%;
+  display:flex;transform:translateX(-50%);gap:clamp(54px,15dvh,82px);padding:0;pointer-events:none
+}
+.handheld #battle .minor{
+  width:clamp(38px,10.5dvh,54px);min-height:0;aspect-ratio:1;display:grid;place-items:center;
+  border-radius:50%;pointer-events:auto;background:#08222c80;color:#fff0cddd;padding:0
+}
+#battle .minor svg,.handheld #battle .strip h2,.handheld #battle .minor span,.handheld #tip{display:none}
+.handheld #battle .minor svg{display:block;width:52%;height:52%}

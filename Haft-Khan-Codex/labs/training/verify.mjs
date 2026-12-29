@@ -5,7 +5,13 @@ import vm from "node:vm";
 class Node {
   handlers=new Map();
   dataset={};
-  classList={add(){},remove(){},toggle(){}};
+  classes=new Set();
+  classList={
+    add:key=>this.classes.add(key),remove:key=>this.classes.delete(key),
+    toggle:(key,on)=>on?this.classes.add(key):this.classes.delete(key)
+  };
+  showModal(){this.open=true}
+  close(){this.open=false}
   blur(){}
   setAttribute(){}
   setPointerCapture(){}
@@ -27,7 +33,11 @@ async function practice(actor){
     if(!elements.has(name))elements.set(name,new Node());
     return elements.get(name);
   };
-  const pads=["left","right","jump","dodge",horse?"kick":"attack"].map(name=>{
+  const compact=new Node(),portrait=new Node();
+  compact.matches=false;portrait.matches=false;
+  window.matchMedia=query=>query.includes("orientation")?portrait:compact;
+  const pads=["left","right","jump","dodge",...(horse?["kick"]:["attack","power","guard","mount"])].map(name=>{
+    assert.ok(html.includes('data-action="'+name+'"'),"missing mobile icon "+name);
     const button=id(name);button.dataset[horse?"input":"control"]=name;return button;
   });
   const canvas=id("canvas"),stage=id("stage");
@@ -39,7 +49,7 @@ async function practice(actor){
   canvas.getContext=()=>ctx;
   const sandbox=vm.createContext({
     HTMLButtonElement:Node,window,location:{search:""},
-    document:{getElementById:id,querySelectorAll:()=>pads,addEventListener(){}},
+    document:{documentElement:new Node(),getElementById:id,querySelectorAll:()=>pads,addEventListener(){}},
     Image:class{naturalWidth=800;complete=true},
     requestAnimationFrame:fn=>frames.push(fn)
   });
@@ -64,6 +74,23 @@ async function practice(actor){
     id("heroSound").onclick();assert.equal(run("heroSoundEnabled"),false);
     id("heroSound").onclick();assert.equal(run("heroSoundEnabled"),true);
   }
+  assert.match(id("keys").innerHTML,/<kbd>/);
+  compact.matches=true;compact.emit("change",{});
+  assert.equal(id("keys").innerHTML,"");
+  id("left").emit("pointerdown",{button:0,pointerId:1});
+  portrait.matches=true;portrait.emit("change",{});
+  assert.ok(id("rotateScreen").open);
+  const position=run("player.x");
+  frames.shift()(1010);
+  window.emit("keydown",{target:{},code:"ArrowRight"});
+  frames.shift()(1030);
+  assert.equal(run("player.x"),position);
+  assert.equal(run("pointers.size"),0);
+  assert.equal(run("moveInput()"),0);
+  portrait.matches=false;portrait.emit("change",{});
+  assert.equal(id("rotateScreen").open,false);
+  compact.matches=false;compact.emit("change",{});
+  assert.match(id("keys").innerHTML,/<kbd>/);
   at("move");press("KeyX");tick(120);at("move");
   id("left").emit("pointerdown",{button:0,pointerId:1});
   tick(60);id("left").emit("pointerup",{pointerId:1});
@@ -81,13 +108,17 @@ async function practice(actor){
   at("hit");press("KeyX");tick(180);at("hit");
   press("ArrowRight",98);tick(10);press("KeyX");tick(150);
   at("air");press("KeyX");tick(90);at("air");
-  press("Space",17);press("KeyX");tick(155);
+  compact.matches=true;compact.emit("change",{});
+  const suggested=()=>pads.filter(p=>p.classes.has("suggest")).map(p=>p.dataset[horse?"input":"control"]);
+  assert.deepEqual(suggested(),["jump"]);
+  press("Space",17);assert.deepEqual(suggested(),[horse?"kick":"attack"]);
+  press("KeyX");tick(155);
   if(horse){
     at("stomp");
     window.emit("keydown",{target:{},code:"ArrowRight"});press("Space");tick(110);
     window.emit("keyup",{code:"ArrowRight"});tick(160);
   }else{
-    at("guard");press("KeyC",25);tick(70);at("guard");
+    at("guard");assert.deepEqual(suggested(),["guard"]);press("KeyC",25);tick(70);at("guard");
     assert.ok(run("!player.ball && !player.guarding && !success"));
     press("KeyC",90);
     assert.ok(run("player.ball.blocked && player.vigor<100"));
@@ -97,7 +128,7 @@ async function practice(actor){
     press("ArrowRight",112);press("KeyQ");tick(68);
     assert.equal(run("player.vigor"),40);
     assert.equal(run("stats.damage"),110);
-    tick(140);at("mount");press("KeyE");tick(290);
+    tick(140);at("mount");assert.deepEqual(suggested(),["mount"]);press("KeyE");tick(290);
     at("ride");press("ArrowRight",150);tick(110);
     at("dismount");press("KeyE");tick(190);
     assert.ok(run("!player.riding && steed && player.powerWait>0"));
@@ -107,7 +138,7 @@ async function practice(actor){
     tick(2);assert.equal(run("player.powerWait"),0);assert.equal(run("player.vigor"),100);
     press("KeyQ");assert.ok(run("player.power>0 && player.powerWait>59"));
   }
-  at("done");assert.ok(run("freeTargets.length>=12"));
+  at("done");assert.deepEqual(suggested(),[]);assert.ok(run("freeTargets.length>=12"));
   id("restart").onclick();at("move");assert.equal(run("target"),null);
   id("free").onclick();tick(2);at("free");frames.shift()(1020);
   const before=run("camera");

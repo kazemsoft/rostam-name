@@ -1,0 +1,116 @@
+.touchArt{display:none}
+.handheld body{
+  --edge-l:max(3vw,calc(env(safe-area-inset-left) + 10px));
+  --edge-r:max(3vw,calc(env(safe-area-inset-right) + 10px));
+  --floor:max(5.5dvh,calc(env(safe-area-inset-bottom) + 6px));
+  --unit:clamp(46px,min(15.7dvh,8.1vw),90px);
+  --gap:calc(.21 * var(--unit));
+  --rim:#f7dca47d;
+  overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;
+}
+.handheld main{position:relative;grid-template-rows:auto minmax(0,1fr)}
+.handheld .academy{padding: max(4px,env(safe-area-inset-top)) var(--edge-r) 4px var(--edge-l)}
+.handheld .academy a,.handheld .academy button,.handheld #free{font-size:clamp(12px,3.55dvh,18px);padding:.35em .72em;min-height:32px}
+.handheld .chapter h1{font-size:clamp(18px,5.5dvh,32px)}
+.handheld #counter{font-size:clamp(12px,3.5dvh,18px)}
+.handheld .coach,.handheld .heroLab .coach,.handheld .stage[data-air=true] .coach{
+  width:54vw;gap:1.1dvh;top:5%;line-height:1.45
+}
+.handheld #skill,.handheld .heroLab #skill{font-size:clamp(21px,6.8dvh,44px)}
+.handheld #instruction,.handheld .heroLab #instruction{font-size:clamp(14px,4.35dvh,26px);max-width:100%}
+.handheld #steps{gap:.65vw}
+.handheld #steps i{width:min(2.4vw,27px);height:clamp(3px,.75dvh,5px)}
+.handheld #keys,.handheld .controls .pad b,.handheld #sound span,.handheld #heroSound span{display:none}
+.handheld .vigor{left:var(--edge-l);top:4%;min-width:0;width:18vw;padding:.38em .6em;font-size:clamp(11px,3.25dvh,18px);line-height:1.4}
+.handheld .vigor meter{height:9px}
+.handheld #feedback{top:calc(4% + clamp(63px,17dvh,100px));left:var(--edge-l);transform:none;bottom:auto;max-width:24vw;font-size:clamp(12px,3.5dvh,18px);pointer-events:none}
+.handheld #free{right:var(--edge-r);top:4%;bottom:auto}
+.handheld nav.controls{
+  position:absolute;z-index:3;inset:0;display:block;padding:0;
+  background:none;border:0;pointer-events:none;
+}
+.handheld nav.controls .cluster{
+  position:absolute;bottom:var(--floor);display:flex;align-items:end;gap:var(--gap);
+}
+.handheld .cluster:first-child{left:var(--edge-l)}
+.handheld .cluster:last-child{right:var(--edge-r)}
+.handheld nav.controls .pad,.handheld #heroSound{
+  --size:var(--unit);
+  position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  width:var(--size);height:var(--size);min-width:0;min-height:0;gap:0;flex:none;
+  margin:0;padding:0;line-height:1.15;touch-action:none;border-radius:50%;
+  color:#fff5daed;border:1.5px solid var(--rim);background:radial-gradient(ellipse at 42% 18%,#38606780,#02151d94 83%);
+  box-shadow:inset 0 0 0 3px #0e202839,inset 0 0 0 4px #fff3cc38,0 3px 9px #00131dab;
+}
+.handheld nav.controls .pad span{font:680 clamp(10px,2.95dvh,16px)/1 Arad,sans-serif;text-shadow:0 1px 3px #000;white-space:nowrap}
+.handheld .touchArt{display:block;width:52%;height:52%;filter:drop-shadow(0 2px 2px #031820aa)}
+.handheld .pad>*{pointer-events:none}
+.handheld nav.controls .cluster:first-child .pad{
+  --size:calc(var(--unit) * 1.18);border-radius:38% 50% 50% 38%;
+}
+.handheld nav.controls .cluster:first-child .pad:last-child{border-radius:50% 38% 38% 50%}
+.handheld .cluster:first-child span,.handheld .campaign .controls .cluster span{display:none}
+.handheld .cluster:first-child .touchArt{width:68%;height:68%}
+.handheld nav.controls [data-action=jump]{order:4;--size:calc(var(--unit)*1.32)}
+.handheld nav.controls [data-action=kick],.handheld nav.controls [data-action=attack]{
+  --size:calc(var(--unit)*1.1);background:radial-gradient(ellipse at 50% 15%,#b47636a6,#421d14a3 80%)
+}
+.handheld nav.controls [data-action=power]{background:radial-gradient(ellipse at top,#bd642ba3,#62232693);color:#ffe09f}
+.handheld nav.controls [data-action=guard]{background:radial-gradient(ellipse at top,#3388a78c,#05284396)}
+.handheld nav.controls .cluster [data-action=kick]{margin-bottom:calc(var(--unit)*.34)}
+.handheld .campaign nav.controls .cluster:last-child{gap:calc(var(--unit)*.15)}
+@media(max-width:600px){
+  .handheld .campaign nav.controls .cluster:last-child{gap:3px}
+  .handheld .campaign nav.controls .cluster:last-child .pad{--size:var(--unit)}
+  .handheld .campaign nav.controls .cluster:last-child .pad[data-action=jump]{--size:calc(var(--unit)*1.15)}
+}
+.handheld .heroLab nav.controls .cluster:last-child{
+  display:grid;grid-template-columns:var(--unit) calc(var(--unit)*1.1) calc(var(--unit)*1.32);
+  justify-items:center;row-gap:calc(var(--unit)*.66)
+}
+.handheld .heroLab .cluster [data-action=mount]{grid-area:1/1}
+.handheld .heroLab .cluster [data-action=guard]{grid-area:1/2}
+.handheld .heroLab .cluster [data-action=power]{grid-area:1/3}
+.handheld .heroLab .cluster [data-action=dodge]{grid-area:2/1}
+.handheld .heroLab .cluster [data-action=attack]{grid-area:2/2}
+.handheld .heroLab .cluster [data-action=jump]{grid-area:2/3}
+.handheld nav.controls .pad.suggest{
+  background:radial-gradient(ellipse at 50% 12%,#b88039cf,#4c2912db);
+  border:2px solid #ffde82;color:#fff4c4;
+  box-shadow:0 0 0 3px #ffbf464d,0 0 18px #ffbd497d,inset 0 0 0 3px #fff29847;
+}
+.handheld nav.controls .suggest:after{
+  content:"";position:absolute;bottom:calc(100% + 6px);left:50%;pointer-events:none;
+  width:calc(var(--unit)*.45);height:calc(var(--unit)*.41);
+  background:linear-gradient(#fffad3,#ffb431);
+  clip-path:polygon(35% 0,65% 0,65% 44%,100% 37%,50% 100%,0 37%,35% 44%);
+  transform:translateX(-50%);
+}
+@media(prefers-reduced-motion:no-preference){
+ .handheld .suggest:after{animation:pointToControl .8s ease-in-out infinite alternate}
+ @keyframes pointToControl{to{transform:translate(-50%,-20%)}}
+}
+.handheld nav.controls .pad:is(.engaged,:active){
+  background:#da9d45d6;color:#fffbeb;border-color:#fff4bf;transform:scale(.94);box-shadow:0 0 22px #ffc66488
+}
+.handheld #sound,.handheld #heroSound{
+  position:absolute;bottom:max(2.8dvh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  --size:clamp(38px,10.5dvh,54px);color:#ffefcfcc;background:#08222c80;
+}
+.handheld .mute,.handheld [aria-pressed=false] .waves{display:none}
+.handheld [aria-pressed=false] .mute{display:block}
+.handheld .campaign main{width:100%;height:100dvh;padding:0}
+.handheld .campaign .stage{height:100%;border:0;border-radius:0;touch-action:none}
+.handheld .campaign .stage:before{display:none}
+.handheld .campaign .duel{
+  --portrait:clamp(42px,12dvh,85px);top:max(3dvh,env(safe-area-inset-top));
+  left:var(--edge-l);right:var(--edge-r)
+}
+.handheld .campaign .life{height:clamp(12px,3.8dvh,22px)}
+.handheld .campaign .camp{font-size:clamp(10px,3dvh,17px);padding:.32em .45em}
+.handheld .campaign .campStats span{display:block}
+.handheld .campaign .message{
+  bottom:auto;top:calc(max(3dvh,env(safe-area-inset-top)) + clamp(53px,14dvh,92px));inset-inline:23%;
+}
+.handheld .campaign .message span{font-size:clamp(11px,3.4dvh,18px);padding:.24em .85em;background:#08212c9e;border-color:#f5d3994f}

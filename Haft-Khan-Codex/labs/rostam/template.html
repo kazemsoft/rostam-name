@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:100%}
 <section class="stage" aria-label="زمین تمرین رستم">
   <canvas id="canvas" aria-hidden="true"></canvas>
   <div class="vigor"><label for="vigor">توان <b id="remaining">۱۰۰</b></label><meter id="vigor" min="0" max="100" value="100"></meter><span id="powerState"></span></div>
-  <button type="button" id="heroSound" aria-label="صدای تمرینگاه"></button>
+  <button type="button" id="heroSound" aria-label="صدای تمرینگاه"><span id="soundLabel"></span></button>
   <output id="feedback" hidden></output>
   <div class="hud">
     <div class="tag"><small>حرکت رستم</small><strong id="action">ایستاده</strong></div>
@@ -164,6 +164,7 @@ byId("reset").addEventListener("click",event=>{
 window.addEventListener("keydown",event=>{
   if(event.altKey || event.metaKey || event.ctrlKey) return;
   if(event.code==="Space" && event.target instanceof HTMLButtonElement && event.target===byId("reset")) return;
+  if(rotateBlocked)return;
   const action=keyMap[event.code];
   if(!action) return;
   event.preventDefault();
@@ -177,7 +178,7 @@ document.addEventListener("visibilitychange",()=>{
 for(const button of controls){
   const action=button.dataset.control;
   button.addEventListener("pointerdown",event=>{
-    if(event.button!==0) return;
+    if(rotateBlocked || event.button!==0) return;
     event.preventDefault();
     pointers.set(event.pointerId,action);
     button.setPointerCapture(event.pointerId);
@@ -191,7 +192,7 @@ for(const button of controls){
     });
   }
   button.addEventListener("click",event=>{
-    if(event.detail!==0) return;
+    if(rotateBlocked || event.detail!==0) return;
     if(action==="left" || action==="right"){
       player.face=action==="left"?-1:1;
       player.vx=100*player.face;
@@ -532,6 +533,7 @@ function resize(){
   camera=clamp(camera,0,W-viewWidth);
 }
 function frame(now){
+  if(rotateBlocked){requestAnimationFrame(frame);return}
   const elapsed=lastFrame?Math.min(.043,(now-lastFrame)/1000):0;
   lastFrame=now;
   accumulator+=elapsed;

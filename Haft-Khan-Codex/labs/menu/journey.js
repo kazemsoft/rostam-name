@@ -93,6 +93,7 @@ function chooseJourney(){
   const next=best.findIndex((n,i)=>available(i) && !n);
   selectKhan(next>0?next:1);
   $("#playKhan").focus({preventScroll:true});
+  requireLandscape(true);
 }
 $("#pointsHelp").onclick=()=>{
   show("امتیاز خان اول","پَرِ سیمرغ","با پیروزی یک پر می‌گیری. اگر رستم آسیب نبیند، حصار ترک نخورد، رخش هر سه جانش را نگه دارد و در پرتگاه نیفتد، برای هر کدام یک پر دیگر می‌گیری. مجموع بهترین امتیازهای هفت خان، ۳۵ پر است.");
