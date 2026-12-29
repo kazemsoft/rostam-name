@@ -1,0 +1,33 @@
+#dojo{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6dvh;z-index:2;--diameter:min(28vw,35dvh,385px)}
+#dojoSky{object-position:center}
+#dojo:before{background:linear-gradient(#021519cc,#02252a62 43%,#00161adb),radial-gradient(ellipse,#06272c33,#0217189e)}
+#closeDojo{position:absolute;top:6vmin;right:7vmin}
+.dojoHead{display:grid;justify-items:center;gap:.5dvh}
+.dojoHead .crest{width:min(19vw,22dvh);margin:0}
+#dojoTitle{font:400 clamp(38px,9dvh,112px)/1.28 Ario,Arad,sans-serif}
+.dojoHead p{color:#ffebbe;font-size:clamp(16px,2.7dvh,32px);text-shadow:0 2px 6px black}
+#dojo nav{display:flex;gap:min(15vw,24dvh);align-items:flex-start}
+#dojo a{display:grid;justify-items:center;gap:.5dvh;color:#ebeee0;text-shadow:0 2px 6px black;font-size:clamp(15px,2.35dvh,29px);outline:none}
+.medallion{position:relative;width:var(--diameter);height:var(--diameter);padding:clamp(6px,1vmin,14px);border:2px solid #ffdc92;background:repeating-conic-gradient(#835929 0deg 3deg,#482f1d 3deg 6deg);border-radius:50%;box-shadow:0 0 0 5px #082328,0 0 0 6px #cb8a42,0 12px 35px #000b;transition:transform .23s,box-shadow .23s}
+.medallion span{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #ffda92;box-shadow:inset 0 0 26px #011b26a6}
+.medallion:after,.medallion:before{content:"";position:absolute;z-index:1;left:50%;width:7%;aspect-ratio:1;background:linear-gradient(125deg,#fff1ad,#d28128);border:2px solid #6c421f;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #ffd78b}
+.medallion:before{top:0}.medallion:after{top:100%}
+#trainRostam .thumb{background-size:490% 490%;background-position:42.7% 3%;transform:scaleX(-1)}
+#trainRakhsh .medallion span{background-size:812% 812%;background-position:85.7% 43.5%;transform:none}
+#dojo a strong{font:400 clamp(28px,6dvh,76px)/1.42 Ario,Arad,sans-serif;color:var(--gold);margin-top:2.4dvh}
+#dojo a:is(:hover,:focus-visible) .medallion{transform:translateY(-.8dvh) scale(1.05);box-shadow:0 0 0 5px #082328,0 0 0 7px #ffe5a7,0 0 42px #f7bd4db0}
+@media(max-aspect-ratio:1/1){
+ #dojo{--diameter:35vw;gap:7dvh}
+ #dojo nav{gap:10vw}
+ #dojo a{font-size:clamp(12px,3.25vw,23px)}
+ #dojo a strong{font-size:min(9vw,6dvh)}
+ .dojoHead .crest{width:37vw}
+ #dojoTitle{font-size:min(16vw,9dvh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #dojo{gap:5dvh;--diameter:36dvh}
+ .dojoHead .crest{display:none}
+ .dojoHead p,#dojo a{font-size:clamp(12px,3.8dvh,18px)}
+ #dojoTitle{font-size:10dvh}
+ #dojo a strong{font-size:7.3dvh}
+}

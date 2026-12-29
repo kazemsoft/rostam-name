@@ -1,0 +1,99 @@
+#comic,#battle{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:2;
+  background:radial-gradient(ellipse at 50% 40%,#142c32,#040d10 60%,#030607);
+  padding:clamp(22px,5vmin,70px) max(5vw,env(safe-area-inset-left),env(safe-area-inset-right));
+  text-align:center;
+}
+#comic:before,#battle:before{display:none}
+.strip{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.strip>:first-child{justify-self:start}
+.strip>:last-child{justify-self:end}
+.strip h2{font:400 clamp(22px,4vmin,47px)/1.3 Ario,Arad,sans-serif;color:var(--gold)}
+.strip small,#role{font-size:clamp(15px,2vmin,24px);color:#e7ad66}
+.minor{min-height:44px;padding:.3em .95em;border:1px solid #dcb36e78;border-radius:8px;color:#ffe8b7;background:#0a2528;font-weight:650;font-size:clamp(15px,2.1vmin,22px)}
+.minor:disabled{opacity:.42;cursor:default}
+.minor:enabled:hover{border-color:var(--gold);background:#164045}
+#skip{border:0;background:transparent}
+.storyTools{display:flex;align-items:center;gap:clamp(5px,1.3vw,18px)}
+#storySound{width:44px;height:44px}
+#next,#next:enabled:hover{background:linear-gradient(#ffe49b,#e5a84e);color:#40230e}
+.playback{display:flex;align-items:center;gap:1em;font-size:clamp(14px,2vmin,20px)}
+#auto{min-width:5.6em}
+#timeline{width:min(780px,90%);display:flex;gap:5px;margin:0 auto 2.8vh}
+#timeline b{height:4px;flex:1;background:#ffffff30;border-radius:4px;overflow:hidden}
+#timeline i{display:block;height:100%;background:#fdc66b;transform:scaleX(0);transform-origin:right}
+#spread{align-self:center;display:flex;justify-content:center;align-items:center;gap:min(3vw,45px);touch-action:pan-y;--size:min(30vw,55dvh,520px)}
+.illustration{position:relative;width:var(--size);aspect-ratio:1;overflow:hidden;flex-shrink:0;border:2px solid #f9cd85;box-shadow:0 12px 42px #000b,0 0 0 5px #090e0e,0 0 0 6px #b58b4940;transform:rotate(-1deg)}
+.illustration>div,.thumb{width:100%;height:100%;background-size:300% 300%;background-repeat:no-repeat;transform:scale(1.025)}
+[data-sheet="0"]{background-image:url(data:image/webp;base64,__FOREST__)}
+[data-sheet="1"]{background-image:url(data:image/webp;base64,__GARDEN__)}
+[data-sheet="2"]{background-image:url(data:image/webp;base64,__CAVE__)}
+.illustration>[data-sheet="3"]{background-image:url(data:image/webp;base64,__DAWN__);background-size:300% 100%}
+#previousArt{transform:rotate(1deg);width:calc(var(--size)*.91);filter:brightness(.7) saturate(.8);border-color:#bca07c}
+#spread.single{flex-direction:row-reverse;gap:6vw}
+.single #currentArt{width:min(40vw,57dvh,540px);transform:rotate(.8deg)}
+#words{width:min(26vw,420px);text-align:center;text-wrap:pretty;font-size:clamp(18px,2.65vmin,33px);font-weight:620;line-height:1.9;position:relative}
+.single #words{width:min(35vw,550px)}
+#role{display:block;font-weight:850;margin-bottom:.6em}
+#words:not(.dialogue):after{content:"";display:block;width:60%;height:1px;margin:1.2em auto 0;background:linear-gradient(90deg,transparent,#f3bd6e,transparent)}
+#words.dialogue{color:#1f2422;background:#fff3d8;line-height:1.75;padding:1.2em 1em;border-radius:18% 15% 21% 15%/21% 22% 16% 18%;box-shadow:0 6px 0 #956633}
+.dialogue #role{color:#83421f;margin-bottom:.15em}
+.dialogue:after{content:"";position:absolute;left:-1.6em;bottom:15%;border-style:solid;border-width:1em 2em .15em 0;border-color:transparent #fff3d8 transparent transparent;transform:rotate(-11deg)}
+.single .dialogue:after{left:auto;right:-1.6em;transform:scaleX(-1) rotate(-11deg)}
+@keyframes arrive{from{opacity:0;translate:-2vw 0}to{opacity:1;translate:0 0}}
+@keyframes closeup{from{transform:scale(1.025)}to{transform:scale(1.085)}}
+.reveal #currentArt,.reveal #words{animation:arrive .44s ease both}
+.reveal #words{animation-delay:.11s}
+.reveal #currentArt>div{animation:closeup var(--duration) ease-out both}
+#comic.stopped #currentArt>div{animation-play-state:paused}
+.library{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.library button{border:1px solid #96754b;background:#03272a;display:flex;align-items:center;gap:.55em;padding:.35em;border-radius:6px;text-align:right;font-size:clamp(14px,2vmin,18px)}
+.library button:hover{border-color:var(--gold)}
+.thumb{width:2.8em;height:2.8em;flex:none;border-radius:4px}
+.library small{display:block;color:var(--gold)}
+#battle{padding:clamp(10px,2.9vmin,30px) 2.5vw;gap:1vh;background:#031a1d}
+#battle .strip{padding:0 2vw}
+#battle h2{font-size:clamp(17px,3.2vmin,38px)}
+#arena iframe{display:block;border:0;width:100%;height:100%}
+#tip{font-size:clamp(15px,2.2vmin,22px);padding:3px 4vw 1vh;color:#efd9ae}
+#battle:not([hidden])~dialog{z-index:7}
+body:has(#battle:not([hidden])) .frame{display:none}
+@media (max-aspect-ratio:1/1){
+ #comic{padding:4dvh 6vw}
+ #comic header{grid-template-columns:1fr 1fr;gap:0}
+ #comic header>div{grid-area:2/1/3/3}
+ #spread,#spread.single{flex-direction:column-reverse;gap:3.1vh}
+ #previousArt{display:none}
+ #currentArt,.single #currentArt{width:min(68vw,37dvh)}
+ #words,.single #words{width:min(85vw,540px);font-size:clamp(16px,2.3dvh,26px);line-height:1.65}
+ #words.dialogue{padding:.75em 1em}
+ .dialogue:after,.single .dialogue:after{left:60%;right:auto;top:-.95em;bottom:auto;transform:none;border-width:0 .4em 1.15em .9em;border-color:transparent transparent #fff3d8}
+ #words:not(.dialogue):after{display:none}
+ #role{margin-bottom:0}
+ .minor{padding:4px 8px;font-size:clamp(14px,3.7vw,20px)}
+ .playback{gap:.4em;font-size:13px}
+ #auto{min-width:4.7em}
+ #battle .strip h2{max-width:38vw}
+ #tip{padding-bottom:6vh;line-height:1.8}
+ .library{grid-template-columns:1fr}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #comic{padding:4.5dvh 5vw}
+ #comic header>div{display:flex;align-items:center;gap:1em}
+ #spread{--size:min(28vw,53dvh)}
+ #words,.single #words{width:29vw;font-size:clamp(14px,4.2dvh,19px);line-height:1.58}
+ #words.dialogue{padding:.8em}
+ #role{margin-bottom:.2em}
+ #battle{padding:0;gap:0}
+ #battle .strip{padding:0 5vw}
+ #battle #tip{display:none}
+ .minor{min-height:38px}
+ #timeline{margin-bottom:2vh}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #comic{padding:3dvh 5vw}
+ #currentArt,.single #currentArt{width:32dvh}
+ #spread,#spread.single{gap:2dvh}
+ #words,.single #words{font-size:15px}
+ #timeline{margin-bottom:1vh}
+}

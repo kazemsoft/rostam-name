@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122424">
+<title>تمرینگاه رستم | هفت‌خان</title>
+<style>
+:root{color-scheme:dark;--base:#132320;--card:#1d322d;--rule:#456257;--text:#fff3dc;--muted:#b7c9bd;--gold:#ffce85;--green:#9fdfc2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 70% 0%,#203f38,#132320 70%);color:var(--text);font-family:Vazirmatn,"Noto Sans Arabic",Tahoma,Arial,sans-serif}
+[hidden]{display:none!important}
+main{width:min(1140px,100%);margin:auto;padding:clamp(10px,2.4vw,27px)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 2px 12px}
+h1,p{margin:0}
+h1{font-size:clamp(21px,4.2vw,34px);line-height:1.25}
+.subtitle{margin-top:5px;color:var(--muted);font-size:14px}
+button{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #fff4d8;outline-offset:3px}
+.reset{min-height:46px;background:#1f3630;border:1px solid var(--rule);border-radius:11px;padding:4px 12px;font-size:14px;white-space:nowrap;touch-action:manipulation}
+.stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #5c7669;border-radius:20px;background:#162e33;aspect-ratio:1056/455}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
+.tag{background:#122521f2;border:1px solid #4d6e5f;border-radius:12px;padding:6px 11px;font-size:14px;line-height:1.35}
+.tag small{display:block;color:var(--muted);font-size:12px;margin:0 0 2px}
+.tag strong{color:var(--gold);font-size:16px}
+.stats{display:flex;gap:6px;direction:rtl}
+.stats .tag:nth-child(2) strong{color:var(--green)}
+.message{position:absolute;inset:auto 10px 7%;display:flex;justify-content:center;pointer-events:none}
+.message span{max-width:100%;text-align:center;background:#142522f0;border:1px solid var(--rule);padding:5px 13px;border-radius:100px;font-size:clamp(12px,2.5vw,16px);line-height:1.45}
+.message[data-tone=gold] span{border-color:#b1864d;color:#ffe4a8}
+.message[data-tone=green] span{border-color:#70a68b;color:#b9f4d8}
+.controls{display:flex;direction:ltr;justify-content:space-between;gap:6px;padding-top:10px}
+.cluster{display:flex;gap:7px}
+.pad{display:grid;place-items:center;place-content:center;min-height:56px;min-width:clamp(50px,11vw,86px);background:#203931;border:1px solid #527465;border-radius:12px;font-weight:700;font-size:14px;line-height:1.15;touch-action:none;user-select:none;gap:2px}
+.pad b{font-size:22px;font-weight:500;line-height:1}
+.pad[data-control=attack]{background:#5b4129;border-color:#967344;color:#ffe2af}
+.pad.engaged,.pad:active{background:#41685a;transform:translateY(1px)}
+.pad[data-control=attack].engaged,.pad[data-control=attack]:active{background:#856239}
+.help{margin:10px 4px 0;color:#d0dfd6;font-size:13px;text-align:center;line-height:1.55}
+@media (max-width:570px) and (orientation:portrait){
+  .stage{aspect-ratio:1.22}.subtitle{font-size:13px}.top{align-items:center;margin-bottom:8px}
+  .hud{inset:6px 6px auto}.tag{padding:5px 6px}.tag small{font-size:11px}.tag strong{font-size:14px}
+  .cluster{gap:4px}.pad{min-width:clamp(45px,14vw,76px)}.message{bottom:6%}
+}
+@media (max-height:490px) and (orientation:landscape){
+  main{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));width:min(100%,calc((100dvh - 60px) * 2.32))}
+  .top,.help{display:none}.controls{padding-top:4px}.pad{min-height:45px}
+}
+</style>
+</head>
+<body>
+<main class="heroLab">
+<header class="top">
+  <div><h1>تمرینگاه رستم</h1><p class="subtitle">روی سکو بپر و حرکت‌ها را با آدمک تمرین کن.</p></div>
+  <button type="button" class="reset" id="reset">شروع دوباره</button>
+</header>
+<section class="stage" aria-label="زمین تمرین رستم">
+  <canvas id="canvas" aria-hidden="true"></canvas>
+  <div class="vigor"><label for="vigor">توان <b id="remaining">۱۰۰</b></label><meter id="vigor" min="0" max="100" value="100"></meter><span id="powerState"></span></div>
+  <button type="button" id="heroSound" aria-label="صدای تمرینگاه"></button>
+  <output id="feedback" hidden></output>
+  <div class="hud">
+    <div class="tag"><small>حرکت رستم</small><strong id="action">ایستاده</strong></div>
+    <div class="stats">
+      <div class="tag"><small>ضربهٔ درست</small><strong id="hits">۰</strong></div>
+      <div class="tag"><small>جاخالی موفق</small><strong id="dodges">۰</strong></div>
+    </div>
+  </div>
+  <p class="message" id="message"><span id="hint" role="status">برای شروع، رستم را به سمت آدمک ببر.</span></p>
+</section>
+<nav class="controls" aria-label="کنترل‌های رستم">
+  <div class="cluster">
+    <button class="pad" data-control="left" aria-label="حرکت به چپ" type="button"><b aria-hidden="true">‹</b><span>چپ</span></button>
+    <button class="pad" data-control="right" aria-label="حرکت به راست" type="button"><b aria-hidden="true">›</b><span>راست</span></button>
+  </div>
+  <div class="cluster">
+    <button class="pad" data-control="mount" aria-label="سوار و پیاده شدن" type="button"><b>E</b><span id="mountText">سواری</span></button>
+    <button class="pad" data-control="guard" type="button"><b>C</b><span>دفاع</span></button>
+    <button class="pad" data-control="power" type="button"><b>Q</b><span>سهمگین</span></button>
+    <button class="pad" data-control="jump" aria-label="پرش" type="button"><b aria-hidden="true">↑</b><span>پرش</span></button>
+    <button class="pad" data-control="dodge" aria-label="جاخالی" type="button"><b aria-hidden="true">»</b><span>جاخالی</span></button>
+    <button class="pad" data-control="attack" aria-label="حمله با گرز" type="button"><b aria-hidden="true">X</b><span>ضربه</span></button>
+  </div>
+</nav>
+<p class="help">جهت‌نما برای حرکت، فاصله برای پرش، <bdi>Shift</bdi> برای جاخالی و <bdi>X</bdi> برای ضربه</p>
+</main>
+<script>
+(() => {
+"use strict";
+const training=true, horse=false;
+const assetData = __ART__;
+const byId = id => document.getElementById(id);
+const canvas = byId("canvas");
+const ctx = canvas.getContext("2d", {alpha:false});
+const stage = canvas.parentElement;
+const W = training?15200:1152, H = training?630:454, GROUND = 329, STEP = 1/120;
+const platforms = [{x:720,y:260,w:139},{x:882,y:211,w:116}];
+const controls = [...document.querySelectorAll("[data-control]")];
+const keyboard = new Map(), pointers = new Map();
+const keyMap = {KeyE:"mount",KeyC:"guard",KeyQ:"power",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"jump",Space:"jump",ShiftLeft:"dodge",ShiftRight:"dodge",KeyX:"attack",KeyJ:"attack"};
+const actionLabels = {run:"دویدن",turn:"چرخش",double:"پرش دوم",guard:"دفاع",power:"ضربهٔ سهمگین",ride:"سواری",mount:"سوار شدن",dismount:"پیاده شدن",idle:"ایستاده", walk:"راه‌رفتن", rise:"پرش", apex:"اوج پرش", fall:"فرود", land:"فرود", attack:"ضربه با گرز", dodge:"جاخالی", hit:"برخورد"};
+const imageFrom = url => {const image = new Image(); image.src = url; return image;};
+const forest = imageFrom(assetData.forest);
+const poses = Object.fromEntries(Object.entries(assetData).filter(([name])=>name!=="forest").map(([name,[w,h,ox,oy,url]])=>[name,{w,h,ox,oy,image:imageFrom(url)}]));
+const walkFrames = Array.from({length:6},(_,i)=>"step"+i).filter(name=>poses[name]);
+const formatNumber = new Intl.NumberFormat("fa-IR");
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const moveToward = (x, target, amount) => x + clamp(target-x,-amount,amount);
+const lerp = (a,b,t) => a+(b-a)*t;
+const effects=[];
+let wide=1050,cameraY=GROUND,worldTime=0;
+/* LANDSCAPE */
+const groundAt=x=>training?trailHeight(x):GROUND;
+let player, dummy, stats, sceneTime, camera = 0, viewWidth = W, renderScale = 1;
+let messageUntil, messageKey, currentLabel, lastFrame = 0, accumulator = 0;
+const held = action => [...keyboard.values(),...pointers.values()].includes(action);
+const moveInput = () => Number(held("right")) - Number(held("left"));
+
+function clearControls(){
+  keyboard.clear();
+  pointers.clear();
+  for(const button of controls) button.classList.remove("engaged");
+}
+function notify(text,tone="",seconds=2){
+  if(messageKey!==text){
+    byId("hint").textContent=text;
+    byId("message").dataset.tone=tone;
+    messageKey=text;
+  }
+  messageUntil = sceneTime + seconds;
+}
+function reset(){
+  clearControls();
+  player={x:170,y:GROUND,oldX:170,oldY:GROUND,vx:0,vy:0,face:1,grounded:true,coyote:.1,jumpBuffer:0,dodgeBuffer:0,attackBuffer:0,
+    attack:0,attackUsed:false,dodge:0,dodgeCooldown:0,dodgeStart:-5,stagger:0,land:0,cycle:0};
+  dummy={x:534,phase:"wait",timer:.55,face:-1,swingX:0,flash:0};
+  stats={hits:0,dodges:0};
+  sceneTime=0;
+  if(training){
+    player.x=player.oldX=2650;
+    player.y=player.oldY=groundAt(player.x);
+    effects.length=0;worldTime=0;
+    initHero();
+    beginLessons();
+    return;
+  }
+  currentLabel="";
+  effects.length=0;
+  camera=clamp(player.x-viewWidth*.37,0,W-viewWidth);
+  updateHud();
+  notify("برای شروع، رستم را به سمت آدمک ببر.","",3);
+}
+function input(action){
+  if(training && !heroInput(action))return;
+  if(action==="jump") player.jumpBuffer=.13;
+  if(action==="attack") player.attackBuffer=.12;
+  if(action==="dodge") player.dodgeBuffer=.12;
+}
+byId("reset").addEventListener("click",event=>{
+  reset();
+  if(event.detail>0) event.currentTarget.blur();
+});
+window.addEventListener("keydown",event=>{
+  if(event.altKey || event.metaKey || event.ctrlKey) return;
+  if(event.code==="Space" && event.target instanceof HTMLButtonElement && event.target===byId("reset")) return;
+  const action=keyMap[event.code];
+  if(!action) return;
+  event.preventDefault();
+  if(!event.repeat){keyboard.set(event.code,action);input(action);}
+});
+window.addEventListener("keyup",event=>keyboard.delete(event.code));
+window.addEventListener("blur",()=>{clearControls();lastFrame=0;accumulator=0;});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){clearControls();lastFrame=0;accumulator=0;}
+});
+for(const button of controls){
+  const action=button.dataset.control;
+  button.addEventListener("pointerdown",event=>{
+    if(event.button!==0) return;
+    event.preventDefault();
+    pointers.set(event.pointerId,action);
+    button.setPointerCapture(event.pointerId);
+    button.classList.add("engaged");
+    input(action);
+  });
+  for(const name of ["pointerup","pointercancel","lostpointercapture"]){
+    button.addEventListener(name,event=>{
+      pointers.delete(event.pointerId);
+      if(![...pointers.values()].includes(action)) button.classList.remove("engaged");
+    });
+  }
+  button.addEventListener("click",event=>{
+    if(event.detail!==0) return;
+    if(action==="left" || action==="right"){
+      player.face=action==="left"?-1:1;
+      player.vx=100*player.face;
+    }else input(action);
+  });
+}
+
+function updateHud(){
+  byId("hits").textContent=formatNumber.format(stats.hits);
+  byId("dodges").textContent=formatNumber.format(stats.dodges);
+}
+function impact(x,y,color,amount){
+  for(let i=0;i<amount;i++){
+    const angle=Math.PI*2*i/amount+.21;
+    const speed=55+i%5*21;
+    effects.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:.38,color});
+  }
+}
+function snapToFloor(p,oldY){
+  if(p.vy<0) return;
+  let floor=groundAt(p.x);
+  for(const ledge of training?practicePlatforms:platforms){
+    if(p.x+12>ledge.x && p.x-12<ledge.x+ledge.w && oldY<=ledge.y+.1 && p.y>=ledge.y) floor=Math.min(floor,ledge.y);
+  }
+  if(p.y<floor) return;
+  p.y=floor;
+  if(!p.grounded && p.vy>240){
+    p.land=.135;
+    if(training)cue("land",p.riding?.53:.36,p.riding?.82:1);
+    impact(p.x,p.y-2,"#d1b680",7);
+  }
+  p.vy=0;
+  p.grounded=true;p.jumps=0;
+}
+function updatePlayer(dt){
+  const p=player;
+  p.oldX=p.x;p.oldY=p.y;
+  for(const timer of ["jumpBuffer","dodgeBuffer","attackBuffer","dodgeCooldown","stagger","land"]){
+    p[timer]=Math.max(0,p[timer]-dt);
+  }
+  p.coyote=p.grounded?.1:Math.max(0,p.coyote-dt);
+
+  let steer=moveInput();
+  if(training){
+    updateHero(p,dt,steer);
+    if(p.transition || p.power || p.guarding)steer=0;
+  }
+  if(steer && p.attack===0 && p.stagger===0 && p.dodge===0) p.face=steer;
+  if(training)p.heading=moveToward(p.heading,p.face,dt*8);
+  if(p.dodge>0) p.dodge=Math.max(0,p.dodge-dt);
+
+  if(p.dodgeBuffer>0 && p.dodgeCooldown===0 && p.grounded && p.stagger===0 && p.attack===0){
+    if(training)cue("swish",.46,.85);
+    p.dodge=.31;
+    p.dodgeCooldown=.60;
+    p.dodgeBuffer=0;
+    p.dodgeStart=sceneTime;
+    impact(p.x,p.y-8,"#a4d8bc",5);
+  }
+  if(p.jumpBuffer>0 && p.coyote>0 && p.dodge===0 && p.attack===0 && p.stagger===0){
+    p.vy=p.riding?-665:-520;
+    if(training)cue(p.riding?"hoof":"jump",.43);
+    p.jumps=1;p.airTime=0;
+    p.grounded=false;
+    p.coyote=0;
+    p.jumpBuffer=0;
+    p.land=0;
+    impact(p.x,p.y-2,"#d1b680",6);
+  }
+  if(training && !p.grounded && p.jumps===1){
+    p.airTime+=dt;
+    if((p.jumpBuffer>0 && p.airTime>=.09) || (held("jump") && p.airTime>=.29)){
+      cue(p.riding?"swish":"jump",.39,1.14);
+      p.jumps=2;p.vy=p.riding?-600:-550;p.jumpBuffer=0;
+      impact(p.x,p.y-4,"#ffe495",14);
+    }
+  }
+  if(p.attackBuffer>0 && p.attack===0 && p.dodge===0 && p.stagger===0){
+    if(training){
+      cue("grunt",.5,p.grounded?1:1.09);
+      cue("swish",.37,1.1,.075);
+    }
+    p.attack=dt;p.airSwing=!p.grounded;
+    p.attackBuffer=0;
+    p.attackUsed=false;
+  }else if(p.attack>0){
+    p.attack += dt;
+    if(p.attack>=.51) p.attack=0;
+  }
+
+  if(p.transition || p.power || p.guarding)p.vx=0;
+  else if(p.dodge>0) p.vx=p.face*(p.dodge>.08?520:300);
+  else if(p.stagger>0) p.vx=moveToward(p.vx,0,1800*dt);
+  else if(p.attack>0) p.vx=moveToward(p.vx,p.attack>.17 && p.attack<.31?75*p.face:0,1300*dt);
+  else p.vx=moveToward(p.vx,steer*(p.riding?465:p.runTime>.42?377:224),(p.grounded?2050:1220)*dt);
+  p.x=clamp(p.x+p.vx*dt,46,W-46);
+  if(training && dummy && p.grounded && ["hit","power"].includes(currentSkill())){
+    if(p.oldX<=dummy.x-60)p.x=Math.min(p.x,dummy.x-60);
+    if(p.oldX>=dummy.x+60)p.x=Math.max(p.x,dummy.x+60);
+  }
+  if(training){
+    const floor=groundAt(p.x);
+    const onLedge=practicePlatforms.some(l=>p.x+12>l.x&&p.x-12<l.x+l.w&&p.y===l.y);
+    if(p.grounded && !onLedge){
+      if(p.y<floor-4)p.grounded=false;
+      else p.y=floor;
+    }
+  }else if(p.grounded && p.y<GROUND && !platforms.some(l=>p.x+12>l.x&&p.x-12<l.x+l.w&&p.y===l.y)) p.grounded=false;
+  if(!p.grounded){
+    p.vy=Math.min(865,p.vy+1480*dt);
+    p.y+=p.vy*dt;
+    snapToFloor(p,p.oldY);
+  }
+  if(training)footfall(p);
+  if(p.grounded && !p.dodge && !p.attack && !p.stagger)p.cycle=(p.cycle+Math.abs(p.x-p.oldX)/(p.runTime>.42?222:148))%1;
+
+  if(p.attack>=.21 && p.attack<=.35 && !p.attackUsed){
+    if(!dummy)return;
+    const gap=(dummy.x-p.x)*p.face;
+    if(gap>=-9 && gap<=124 && Math.abs(p.y-groundAt(dummy.x))<79){
+      p.attackUsed=true;
+      stats.hits++;
+      dummy.flash=.27;
+      impact(dummy.x,groundAt(dummy.x)-86,"#ffcf75",14);
+      if(training){hitDummy(dummy,"attack");return;}
+      updateHud();
+      notify("ضربه به هدف خورد.","gold",1.25);
+    }
+  }
+}
+function updateDummy(dt){
+  dummy.timer-=dt;
+  dummy.flash=Math.max(0,dummy.flash-dt);
+  const gap = player.x-dummy.x;
+  if(dummy.phase==="wait" && dummy.timer<=0 && Math.abs(gap)<164 && Math.abs(player.y-GROUND)<74){
+    dummy.phase="warn";
+    dummy.timer=.85;
+    dummy.face=gap<0?-1:1;
+    dummy.swingX=dummy.x+dummy.face*94;
+    notify("آدمک آمادهٔ ضربه است. جاخالی بده!","gold",.88);
+  }else if(dummy.phase==="warn" && dummy.timer<=0){
+    dummy.phase="swing";
+    dummy.timer=.23;
+    const distance=(player.x-dummy.x)*dummy.face;
+    const inReach=distance>-15 && distance<153 && player.y>GROUND-66;
+    const timedDodge=sceneTime-player.dodgeStart<=.32;
+    if(timedDodge && (inReach || Math.abs(player.oldX-dummy.swingX)<150)){
+      stats.dodges++;
+      updateHud();
+      impact(player.x,player.y-28,"#a3efd0",12);
+      notify("جاخالی به‌موقع بود!","green",1.45);
+    }else if(inReach && player.guarding && player.face===-dummy.face){
+      impact(player.x+player.face*55,player.y-70,"#b6ffff",14);
+    }else if(inReach){
+      player.attack=0;
+      player.stagger=.29;
+      player.vx=dummy.face*205;
+      impact(player.x,player.y-60,"#efae78",8);
+      notify("آدمک به رستم رسید. با دیدن هشدار دوباره امتحان کن.","gold",1.55);
+    }
+  }else if(dummy.phase==="swing" && dummy.timer<=0){
+    dummy.phase="wait";
+    dummy.timer=1.35;
+  }
+}
+function step(dt){
+  sceneTime+=dt;
+  updatePlayer(dt);
+  if(training){
+    worldTime=sceneTime;
+    if(dummy)dummy.flash=Math.max(0,dummy.flash-dt);
+    teach(dt);
+  }else updateDummy(dt);
+  for(let i=effects.length-1;i>=0;i--){
+    const value=effects[i];
+    value.life-=dt;
+    if(value.life<=0){effects.splice(i,1);continue;}
+    value.x+=value.vx*dt;value.y+=value.vy*dt;value.vy+=205*dt;
+  }
+  if(!training && sceneTime>=messageUntil) notify("با آدمک ضربه و جاخالی را تمرین کن. سکوها در سمت راست‌اند.","",4);
+}
+function actionFrame(){
+  const p=player;
+  if(training){
+    if(p.transition)return {state:p.riding?"dismount":"mount",name:"climb"};
+    if(p.riding)return {state:"ride",name:"rider"};
+    if(p.power)return {state:"power",name:p.power<.16?"wind":p.power<.46?"smash":p.power<.72?"strike":"ready"};
+    if(p.guarding)return {state:"guard",name:"guard"};
+    if(!p.attack && !p.dodge && p.grounded && p.face!==p.heading){
+      const angle=Math.abs(p.heading);
+      return {state:"turn",name:angle<.25?"front":angle<.80?"turn":"idle"};
+    }
+    if(!p.grounded && p.jumps===2 && !p.attack && p.vy<100)return {state:"double",name:p.vy<-265?"rise":"apex"};
+    if(!p.dodge && !p.attack && p.grounded && p.runTime>.42 && Math.abs(p.vx)>255)return {state:"run",name:"run"+Math.floor(p.cycle*8)};
+  }
+  if(p.stagger>0) return {state:"hit",name:"recoil"};
+  if(p.dodge>0) return {state:"dodge",name:p.dodge>.06?"dodge":"crouch"};
+  if(p.attack>0){
+    return {state:"attack",name:p.attack<.055?"ready":p.attack<.207?"wind":p.attack<.385?"strike":"ready"};
+  }
+  if(!p.grounded){
+    if(p.vy<-385) return {state:"rise",name:"rise"};
+    if(p.vy<145) return {state:"apex",name:"apex"};
+    return {state:"fall",name:"fall"};
+  }
+  if(p.land>0) return {state:"land",name:"land"};
+  if(Math.abs(p.vx)>26){
+    const frames=walkFrames.length?walkFrames:["idle","walk","idle","walk"];
+    return {state:"walk",name:frames[Math.floor(p.cycle*frames.length)%frames.length]};
+  }
+  return {state:"idle",name:"idle"};
+}
+function path(points,fill,line,width=2){
+  ctx.beginPath();ctx.moveTo(...points[0]);for(const at of points.slice(1)) ctx.lineTo(...at);
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();}
+}
+function ellipse(x,y,rx,ry,fill){
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+}
+function backdrop(){
+  ctx.fillStyle="#183237";ctx.fillRect(0,0,W,H);
+  if(forest.naturalWidth) ctx.drawImage(forest,0,0,W,H);
+  const shade=ctx.createLinearGradient(0,0,0,H);
+  shade.addColorStop(0,"#10232510");shade.addColorStop(.71,"#10232500");shade.addColorStop(1,"#12241cdf");
+  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<18;i++){
+    const x=52+i*61+8*Math.sin(sceneTime*.8+i);
+    const y=180+(i*29%126)+7*Math.sin(sceneTime*.6+i*3);
+    ctx.globalAlpha=.22+.21*Math.sin(sceneTime*1.6+i*4)**2;
+    ellipse(x,y,1.3,1.3,"#ffe3a2");
+  }
+  ctx.globalAlpha=1;
+}
+function drawPlatform({x,y,w}){
+  path([[x-4,y],[x+w+5,y],[x+w-6,y+14],[x+w-20,y+23],[x+11,y+20]],"#4d5845","#293d37",2.5);
+  path([[x,y],[x+w,y]],null,"#bdac75",3.3);
+  path([[x+27,y+4],[x+23,y+13],[x+46,y+17]],null,"#7f8160",1.3);
+  path([[x+w-36,y+3],[x+w-49,y+9],[x+w-59,y+15]],null,"#303f36",1.8);
+}
+function drawDummy(post=dummy){
+  const cx=post.x, ground=groundAt(cx), d=post.face;
+  const warning=post.phase==="warn";
+  if(warning){
+    const glow=.34+.29*Math.sin(sceneTime*22)**2,cx2=post.swingX;
+    ctx.globalAlpha=glow;
+    ellipse(cx2,ground+3,64,5,"#f9b985");
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#e8aa73";ctx.fillRect(cx-19,ground-150,38*(1-Math.max(0,post.timer)/.85),4);
+  }
+  if(post.phase==="swing"){
+    ctx.save();ctx.translate(cx,ground-71);ctx.scale(d,1);
+    ctx.beginPath();ctx.ellipse(32,-2,119,38,0,Math.PI*.9,Math.PI*1.96);
+    ctx.lineWidth=4;ctx.strokeStyle="#ffe2a9";ctx.globalAlpha=.45+post.timer;
+    ctx.stroke();ctx.restore();
+  }
+  ellipse(cx,ground+2,41,7,"#142821ab");
+  ctx.save();
+  ctx.translate(cx,ground);
+  if(post.flash>0) ctx.rotate(Math.sin(post.flash*42)*post.flash*.34);
+  path([[-35,0],[-13,-11],[13,-11],[34,0]],"#604a34","#2d2726",3);
+  path([[-7,0],[-7,-106],[8,-106],[8,0]],"#846343","#3a3330",3);
+  path([[-45,-80],[46,-80]],null,"#42372b",16);
+  path([[-43,-81],[44,-81]],null,"#af8954",9);
+  for(const x of [-34,34]){
+    ellipse(x,-81,14,10,"#786347");
+    path([[x-7,-88],[x-8,-74]],null,"#cfb37d",2);
+    path([[x+1,-90],[x+2,-73]],null,"#bfa17a",1.2);
+  }
+  path([[-26,-111],[0,-124],[25,-111],[23,-65],[0,-56],[-24,-65]],"#bd935f","#3e332e",3);
+  ellipse(0,-89,19,21,post.flash>0?"#ffe09a":"#7c3d35");
+  ellipse(0,-89,12,14,"#d4ad72");
+  ellipse(0,-89,6,7,"#824935");
+  path([[-21,-71],[22,-71]],null,"#d8b27d",1.4);
+  ctx.restore();
+}
+function readyImage(name){
+  const wanted=poses[name];
+  return wanted?.image.naturalWidth ? wanted : poses.idle;
+}
+function drawPlayer(alpha){
+  const p=player,frame=actionFrame();
+  const x=lerp(p.oldX,p.x,alpha),y=lerp(p.oldY,p.y,alpha),elevation=Math.max(0,groundAt(x)-y);
+  ellipse(x,groundAt(x)+4,Math.max(1,30-elevation*.073),Math.max(.5,5.5-elevation*.024),"#13252088");
+  if(p.grounded && p.y<groundAt(x)-2) ellipse(x,p.y+2,25,4,"#162420b0");
+  if(frame.state==="dodge"){
+    for(let i=1;i<=3;i++){
+      const l=i*12;
+      path([[x-p.face*(l+20),y-27-i*6],[x-p.face*(l+57),y-26-i*6]],null,"#d2e8c794",2.2);
+    }
+  }
+  if(frame.state==="attack" && p.attack>.209 && p.attack<.31){
+    ctx.save();ctx.translate(x,y-62);ctx.scale(p.face,1);
+    ctx.beginPath();ctx.ellipse(6,0,81,69,-.38,-1.23,.43);
+    ctx.strokeStyle="#ffd78d";ctx.lineWidth=3.5;ctx.globalAlpha=Math.max(0,1.1-(p.attack-.21)*9);ctx.stroke();ctx.restore();
+  }
+  if(training && (p.transition || p.riding)){
+    drawRider(p,x,y);
+    byId("action").textContent=actionLabels[frame.state];currentLabel="";
+    return;
+  }
+  const asset=readyImage(frame.name);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(frame.state==="turn"?Math.sign(p.heading)||1:p.face,1);
+  if(frame.state==="run")ctx.translate(0,-(Math.floor(p.cycle*8)%4===0?9:0));
+  if(frame.state==="idle") ctx.scale(1,1+Math.sin(sceneTime*3.1)*.008);
+  if(frame.state==="walk") ctx.translate(0,-1.4*(1+Math.sin(p.cycle*Math.PI*4)));
+  if(asset.image.naturalWidth){
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(asset.image,-asset.ox,-asset.oy,asset.w,asset.h);
+  }
+  ctx.restore();
+  if(training)drawHeroEffects(p,x,y);
+  const label=actionLabels[frame.state];
+  if(label!==currentLabel){
+    byId("action").textContent=label;
+    currentLabel=label;
+  }
+}
+function drawEffects(){
+  for(const effect of effects){
+    ctx.globalAlpha=Math.min(1,effect.life*3.8);
+    ellipse(effect.x,effect.y,1+effect.life*5,1+effect.life*3,effect.color);
+  }
+  ctx.globalAlpha=1;
+}
+/* HERO */
+/* TRAINING */
+function resize(){
+  if(training)return resizePractice();
+  const width=stage.clientWidth,height=stage.clientHeight;
+  const density=Math.min(2,window.devicePixelRatio || 1);
+  canvas.width=Math.max(1,Math.round(width*density));
+  canvas.height=Math.max(1,Math.round(height*density));
+  renderScale=canvas.height/H;
+  viewWidth=Math.min(W,canvas.width/renderScale);
+  camera=clamp(camera,0,W-viewWidth);
+}
+function frame(now){
+  const elapsed=lastFrame?Math.min(.043,(now-lastFrame)/1000):0;
+  lastFrame=now;
+  accumulator+=elapsed;
+  while(accumulator>=STEP){step(STEP);accumulator-=STEP;}
+  if(training){drawPractice(elapsed);requestAnimationFrame(frame);return;}
+  const wanted=clamp(player.x-viewWidth*.42,0,W-viewWidth);
+  camera=lerp(camera,wanted,1-Math.exp(-elapsed*9));
+  const offset=(canvas.width-viewWidth*renderScale)/2;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle="#172b2c";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(renderScale,0,0,renderScale,offset-camera*renderScale,0);
+  backdrop();
+  for(const ledge of platforms) drawPlatform(ledge);
+  drawDummy();
+  drawPlayer(clamp(accumulator/STEP,0,1));
+  drawEffects();
+  requestAnimationFrame(frame);
+}
+reset();
+resize();
+if(typeof ResizeObserver==="function") new ResizeObserver(resize).observe(stage);
+else window.addEventListener("resize",resize);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

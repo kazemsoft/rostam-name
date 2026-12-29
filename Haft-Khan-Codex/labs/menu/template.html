@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05292a">
+<title>هفت‌خان رستم</title>
+<!-- __FONT_LICENSE__ -->
+<style>
+@font-face{font-family:Ario;src:url(data:font/woff2;base64,__ARIO__) format("woff2");font-display:swap}
+@font-face{font-family:Arad;src:url(data:font/woff2;base64,__ARAD__) format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:dark;--gold:#ffda8b;--cream:#fff0cd;--bronze:#c38a43;--deep:#032326;--edge:clamp(10px,2vmin,26px);font:500 18px Arad,sans-serif;color:var(--cream);background:var(--deep)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{overflow:hidden}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+[hidden]{display:none!important}
+svg{display:block;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.defs{position:absolute;width:0;height:0}
+.scene{position:fixed;inset:0;isolation:isolate;overflow:hidden}
+.wall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;object-position:24% 42%}
+.scene:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,transparent 37%,#001f2122 53%,#001e2260 78%,#01191d4a),linear-gradient(0deg,#00121499,transparent 21%);box-shadow:inset 0 0 8vmin #001a1c77}
+.frame{position:fixed;inset:var(--edge);pointer-events:none;border:1px solid #e5b56370;z-index:4}
+.frame svg{position:absolute;width:clamp(50px,10vmin,120px);height:auto;color:#f5c773;stroke-width:1.3}
+.frame svg:nth-child(1){left:-2px;top:-2px}.frame svg:nth-child(2){right:-2px;top:-2px;transform:scaleX(-1)}
+.frame svg:nth-child(3){left:-2px;bottom:-2px;transform:scaleY(-1)}.frame svg:nth-child(4){right:-2px;bottom:-2px;transform:scale(-1)}
+.panel{position:absolute;top:50%;left:74%;transform:translate(-50%,-50%);width:43%;text-align:center;display:grid;justify-items:center;gap:clamp(14px,5vh,55px);--u:min(1vw,1.77vh)}
+.brand{display:grid;justify-items:center;width:100%;color:var(--gold);filter:drop-shadow(0 5px 4px #001314aa)}
+.credit{margin-top:.7em;color:#ffefce;font-size:clamp(13px,min(1.48vw,2.4vh),26px);font-weight:620;line-height:1.55;text-shadow:0 2px 4px #001919}
+.credit span{white-space:nowrap;color:#ffda8b}
+.crest{width:calc(16 * var(--u));height:auto;color:#efbc6a;stroke-width:1.1;margin-bottom:calc(.6 * var(--u))}
+h1{font:400 calc(10.2 * var(--u))/.98 Ario,Arad,sans-serif;white-space:nowrap;font-variation-settings:"DSTY" 2}
+h1 span,.gild{display:block;background:linear-gradient(#fff9ce 10%,#ffdf95 46%,#d79943 85%,#ffe4a0 99%);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #763d18)}
+h1 span{padding:.12em .08em .14em;margin:-.12em 0 -.14em}
+h1 small{display:flex;align-items:center;justify-content:center;gap:.18em;font:inherit;font-size:.81em}
+h1 small:before,h1 small:after{content:"";height:.13em;width:.8em;background:linear-gradient(90deg,#ad7234,#ffe39e);clip-path:polygon(0 50%,72% 38%,84% 0,100% 50%,84% 100%,72% 62%)}
+h1 small:before{transform:rotate(180deg)}
+.options{display:grid;gap:clamp(9px,1.7vh,19px);width:clamp(220px,min(26vw,44vh),440px)}
+.choice{--notch:15px;--shape:polygon(var(--notch) 0,calc(100% - var(--notch)) 0,100% 50%,calc(100% - var(--notch)) 100%,var(--notch) 100%,0 50%);position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;height:clamp(44px,7.8vh,82px);font-size:clamp(17px,min(1.75vw,3.2vh),32px);font-weight:770;isolation:isolate;transition:transform .18s,filter .18s;filter:drop-shadow(0 4px 5px #0006)}
+.choice:before,.choice:after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(115deg,#c88339,#ffe4a1,#bf8136);clip-path:var(--shape)}
+.choice:after{inset:1.5px 2px;z-index:-1;background:linear-gradient(#144244fa,#052b30 82%)}
+.choice svg{position:absolute;right:13%;color:var(--gold);width:1.2em;height:1.2em}
+.choice.primary{color:#40230e;font-weight:910;font-size:clamp(19px,min(2vw,3.6vh),36px);height:clamp(48px,8.6vh,91px)}
+.primary:before{background:linear-gradient(#fff3b7,#b7722b)}
+.primary:after{background:linear-gradient(#ffe69e,#f1b85e 60%,#d79540);inset:3px 4px}
+.primary svg{color:#542e0e;fill:currentColor;width:.95em}
+.choice i{position:absolute;left:8%;width:.33em;aspect-ratio:1;transform:rotate(45deg);background:currentColor;opacity:.8}
+.choice:is(:hover,:focus-visible){filter:brightness(1.17) drop-shadow(0 0 9px #ffbd5066);transform:scale(1.035)}
+.choice:active{transform:scale(.97)}
+.tools{display:flex;align-items:center;direction:ltr;gap:12px;position:absolute;left:max(calc(var(--edge) + 4vw),env(safe-area-inset-left));bottom:calc(var(--edge) + 3.3vh)}
+.round{width:clamp(44px,6.4vmin,61px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#05292ce8;border:1.5px solid #e4b16a;color:var(--gold);box-shadow:inset 0 0 0 3px #07272a,inset 0 0 0 4px #dca35b50,0 2px 9px #0004}
+.round:hover,.round:focus-visible{color:white;background:#235353}
+.round svg{width:49%;height:49%}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.dust b{position:absolute;background:#fff2b0;border-radius:100%;box-shadow:0 0 6px 2px #ff960999;animation:drift linear infinite;opacity:0}
+@keyframes drift{0%{opacity:0;transform:translate(0,0)}30%{opacity:.9}100%{opacity:0;transform:translate(6vw,-25vh)}}
+#loading{z-index:3;display:grid;justify-items:center;background:#011d22;transition:opacity .55s}
+#loading .wall{object-position:center}
+#loading:before{background:linear-gradient(0deg,#001718bd,transparent 49%)}
+#loading.done{opacity:0;pointer-events:none}
+.loadBox{position:absolute;bottom:10%;width:min(72vw,520px);text-align:center}
+.loadBox h2{font:400 clamp(29px,5.5vh,64px)/1.3 Ario,Arad,sans-serif;margin:0 0 2.4vh}
+.track{height:6px;border:1px solid #bf985c;border-radius:5px;background:#011d24;position:relative;margin:0 12px}
+#progress{position:absolute;inset:0 0 0 auto;width:0;background:#ffcd74;box-shadow:0 0 10px #feac31;transition:width .36s ease}
+.knots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+.knots i{transform:rotate(45deg);background:#123134;border:1px solid #eac685;width:12px;height:12px}
+.knots .lit{background:#ffdf92;box-shadow:0 0 10px #ffbb55}
+#status{font-size:clamp(14px,2.1vh,21px);margin-top:2.4vh;color:#ffebbe}
+dialog{background:radial-gradient(ellipse at top,#15494b,#042428 78%);color:var(--cream);width:min(90vw,525px);text-align:center;padding:clamp(28px,5vmin,52px);border:1px solid #e6b665;box-shadow:0 16px 70px #0009,inset 0 0 0 6px #082a2c,inset 0 0 0 7px #c08a4c88;border-radius:6px;max-height:88dvh}
+dialog::backdrop{background:#001517b8;backdrop-filter:blur(6px)}
+dialog.warning{width:min(92vw,640px);padding:clamp(24px,4vmin,44px);border-color:#ffae63;background:radial-gradient(ellipse at top,#643326 0%,#302128 42%,#092329 90%)}
+dialog.warning #subject{display:inline-flex;align-items:center;gap:.45em;font-size:clamp(18px,2.7vmin,24px);font-weight:800;color:#ffbd7d}
+dialog.warning #subject:before{content:"!";display:grid;place-items:end center;width:1.28em;height:1.15em;line-height:1;background:#ffb36b;color:#52221b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+dialog.warning h2{text-wrap:balance;font-size:clamp(29px,6vmin,52px);line-height:1.36}
+dialog.warning p{max-width:23em;text-wrap:balance}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.warning{padding:14px 26px}
+ dialog.warning h2{margin:.16em 0;font-size:clamp(22px,6.6vh,34px)}
+ dialog.warning p{max-width:35em;font-size:15px;line-height:1.5;margin:6px auto}
+ dialog.warning #links{display:flex;gap:14px;justify-content:center}
+ dialog.warning .choice{margin:6px 0;width:42%;height:44px}
+}
+dialog.victory h2{text-wrap:balance;font-size:clamp(26px,4.6vmin,42px)}
+dialog h2{font:400 clamp(30px,5.5vmin,48px)/1.4 Ario,Arad,sans-serif;margin:.4em 0}
+dialog p{line-height:1.95;font-size:clamp(16px,2.3vmin,22px);text-wrap:pretty;margin:12px auto 22px}
+dialog .choice{margin:12px auto 0;max-width:320px;font-size:20px;height:55px}
+.close{position:absolute;left:15px;top:15px;width:40px}
+.kicker{font-size:16px;color:#edc580}
+__STORY_CSS__
+@media(min-aspect-ratio:19/10){#home .wall{object-fit:contain;object-position:21% center;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 85%,transparent)}.panel{left:71%}}
+@media(max-aspect-ratio:13/10){.panel{left:76%;width:44%}.options{width:82%}#home:before{background:linear-gradient(90deg,transparent 37%,#001e22be 64%)}}
+@media(max-aspect-ratio:1/1){
+ #home .wall{height:58%;object-position:12% 35%;mask-image:linear-gradient(black 74%,transparent)}
+ #home:before{background:linear-gradient(transparent 35%,#02252666 50%,#052b2e 59%,#031b20)}
+ .panel{--u:min(2vw,1.18dvh);width:100%;left:50%;top:48%;bottom:4.5%;transform:translateX(-50%);align-content:center;gap:2.6dvh}
+ .credit{font-size:clamp(12px,3.54vw,22px);margin-top:.55em}
+ .crest{display:none}
+ h1{font-size:min(12vw,7.7dvh);display:flex;align-items:center;gap:.15em}
+ h1 small{font-size:1em}h1 small:after,h1 small:before{display:none}
+ .options{width:min(73vw,39dvh,445px);gap:1.5dvh}
+ .choice,.choice.primary{height:min(7.4dvh,80px);font-size:clamp(18px,2.7dvh,30px)}
+ .tools{left:calc(var(--edge) + 12px);top:calc(var(--edge) + 15px);bottom:auto;flex-direction:column;gap:9px}
+ .round{width:42px;height:42px}
+ .loadBox{bottom:15%;width:76vw}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .credit{font-size:clamp(11px,1.9vw,15px);max-width:95%}
+ .panel{gap:3.4vh;--u:1.36vh}.crest{display:none}
+ .options{width:clamp(200px,32vw,315px);gap:2.2vh}
+ .choice,.choice.primary{height:12vh;min-height:39px;font-size:clamp(16px,4.6vh,23px)}
+ .tools{gap:8px;left:6vw;bottom:6vh}.round{width:40px}
+ .loadBox{bottom:6%;width:44vw}.loadBox h2{font-size:7vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="plume" viewBox="0 0 42 48">
+ <path fill="currentColor" stroke="none" d="M9 35Q6 28 9 21L11 25L10 19L14 14L16 18L15 12Q24 4 41 1Q38 11 34 15L29 16L33 17L30 21L23 22L28 24Q22 32 14 33L17 30Z"/>
+ <path stroke="#51351c" stroke-width="1.25" d="M9 35Q19 19 34 8M14 28L13 22M17 24L21 24M20 20L19 15"/>
+ <path stroke-width="2.9" d="M3 46Q7 38 14 30"/>
+ <path fill="#105253" stroke="none" d="M22 18Q22 10 35 6Q30 19 22 18Z"/>
+ <path stroke-width="1.7" d="M25 15L30 11"/>
+</symbol>
+<symbol id="locked" viewBox="0 0 32 32"><rect x="5" y="13" width="22" height="16" rx="3" fill="#172225" stroke-width="2.3"/><path d="M9 13V9a7 7 0 0 1 14 0v4M16 21v3" stroke-width="2.6"/><circle cx="16" cy="20" r="2" fill="currentColor"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 10v11h5v-7h4v7h5V10"/></symbol>
+<symbol id="corner" viewBox="0 0 90 90"><path d="M2 85V2H85M2 60Q9 55 9 44V9H44Q55 9 60 2M2 36Q16 36 16 15Q36 16 36 2M9 49Q17 40 14 33Q32 37 25 46Q21 50 19 44Q18 40 22 40M49 9Q40 17 33 14Q37 32 46 25Q50 21 44 19Q40 18 40 22"/><path fill="currentColor" d="M22 22Q29 21 31 31Q21 29 22 22M2 72l3 5-3 6M72 2l5 3 6-3"/></symbol>
+<symbol id="wing" viewBox="0 0 210 45"><g id="leftWing"><path d="M100 20Q83 24 74 14Q68 7 52 10Q25 16 3 4Q13 24 60 17Q76 14 78 21Q82 28 99 26" fill="currentColor"/><path d="M24 19Q36 26 60 21Q72 19 76 25Q84 34 99 28M42 25Q54 31 67 25Q72 25 76 30Q87 39 100 31M60 31Q70 27 76 35Q86 42 100 34"/><path d="M8 3Q28 10 54 4Q69 0 80 10Q87 17 95 14"/></g><use href="#leftWing" transform="translate(210) scale(-1 1)"/><path d="M105 1L110 11L121 8L118 19L127 24L116 29L119 39L109 36L105 44L101 36L91 39L94 29L83 24L92 19L89 8L100 11Z" fill="#062c2f"/><circle cx="105" cy="23" r="10"/><path fill="currentColor" d="M105 14L109 23L105 32L101 23Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M19 3L4 12L19 21Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21M5 8L9 9M15 9L19 8M5 12L9 13M15 13L19 12"/></symbol>
+<symbol id="swords" viewBox="0 0 24 24"><path d="M20 21L15 16M19 14L14 19M15 16L3 5L2 2L5 3L16 15M4 21L9 16M5 14L10 19M8 15L10 13M14 9L19 3L22 2L21 5L15 11"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9H7L12 4V20L7 15H3ZM16 9L22 15M22 9L16 15"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7V7.5M10 11H12V17M10 17H14"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+</defs></svg>
+<div class="frame" aria-hidden="true"><svg viewBox="0 0 90 90"><use href="#corner"/></svg><svg viewBox="0 0 90 90"><use href="#corner"/></svg><svg viewBox="0 0 90 90"><use href="#corner"/></svg><svg viewBox="0 0 90 90"><use href="#corner"/></svg></div>
+<main id="home" class="scene" inert>
+ <img class="wall" id="day" alt="" src="data:image/webp;base64,__SUN__">
+ <div class="dust" aria-hidden="true"></div>
+ <div class="panel">
+  <div class="brand">
+   <svg class="crest" viewBox="0 0 210 45" aria-hidden="true"><use href="#wing"/></svg>
+   <h1><span>هفت‌خان</span> <small><span>رستم</span></small></h1>
+   <p class="credit">ساخته شده توسط امیر حسین قُلییان. <span>دبستان البرز گرمسار.</span></p>
+  </div>
+  <nav class="options" aria-label="منوی اصلی">
+   <button class="choice primary" id="begin"><svg aria-hidden="true"><use href="#play"/></svg>شروع بازی<i></i></button>
+   <button class="choice" id="stories"><svg aria-hidden="true"><use href="#book"/></svg>دفتر شاهنامه<i></i></button>
+   <button class="choice" id="labs"><svg aria-hidden="true"><use href="#swords"/></svg>تمرینگاه<i></i></button>
+  </nav>
+ </div>
+ <div class="tools">
+  <button class="round" id="sound" aria-label="صدای بازی" title="صدای بازی" aria-pressed="true"><svg><use href="#volume"/></svg></button>
+  <button class="round" id="fullscreen" aria-label="تمام‌صفحه" title="تمام‌صفحه"><svg><use href="#full"/></svg></button>
+  <button class="round" id="about" aria-label="دربارهٔ بازی" title="دربارهٔ بازی"><svg><use href="#info"/></svg></button>
+ </div>
+</main>
+<section class="scene" id="dojo" aria-labelledby="dojoTitle" hidden>
+ <img class="wall" id="dojoSky" alt="">
+ <div class="dust" aria-hidden="true"></div>
+ <button class="round" id="closeDojo" aria-label="بازگشت به منوی اصلی"><svg><use href="#house"/></svg></button>
+ <div class="dojoHead">
+  <svg class="crest" viewBox="0 0 210 45" aria-hidden="true"><use href="#wing"/></svg>
+  <h2 class="gild" id="dojoTitle">تمرینگاه</h2>
+  <p>با چه کسی تمرین می‌کنی؟</p>
+ </div>
+ <nav aria-label="انتخاب شخصیت">
+  <a id="trainRostam" href="../rostam/index.html">
+   <span class="medallion"><span class="thumb" data-sheet="0"></span></span>
+   <strong>رستم</strong><span>پرش، جاخالی و گرز</span>
+  </a>
+  <a id="trainRakhsh" href="../rakhsh/index.html">
+   <span class="medallion"><span class="thumb" data-sheet="0"></span></span>
+   <strong>رخش</strong><span>تاخت، پرش و لگد</span>
+  </a>
+ </nav>
+</section>
+<section id="loading" class="scene" aria-label="بارگذاری">
+ <img class="wall" id="night" alt="" src="data:image/webp;base64,__NIGHT__">
+ <div class="dust" aria-hidden="true"></div>
+ <div class="loadBox">
+  <h2 class="gild">هفت‌خان رستم</h2>
+  <div class="track" role="progressbar" aria-label="بارگذاری" aria-valuenow="0"><div id="progress"></div><div class="knots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="status" role="status">در حال بارگذاری…</div>
+ </div>
+</section>
+<section class="scene" id="journey" aria-labelledby="journeyTitle" hidden>
+ <img class="wall" id="journeyNight" alt="">
+ <div class="journeyBody">
+  <header class="journeyHead">
+   <button id="journeyHome" class="round" aria-label="منوی اصلی" title="منوی اصلی"><svg><use href="#house"/></svg></button>
+   <h2 class="gild" id="journeyTitle">هفت‌خان رستم</h2>
+   <button id="pointsHelp" class="tally" title="چگونه پر سیمرغ بگیرم؟"><svg aria-hidden="true"><use href="#plume"/></svg><span id="tally"></span></button>
+  </header>
+  <article class="vista">
+   <div class="painting" aria-hidden="true"><div class="thumb" id="land"></div></div>
+   <div class="vistaCopy" aria-live="polite">
+    <div id="khanNumber"></div>
+    <h3 id="khanTitle"></h3>
+    <p id="khanNote"></p>
+    <button id="playKhan" class="choice primary"></button>
+   </div>
+   <svg class="ornament" viewBox="0 0 90 90" aria-hidden="true"><use href="#corner"/></svg>
+   <svg class="ornament" viewBox="0 0 90 90" aria-hidden="true"><use href="#corner"/></svg>
+  </article>
+  <nav id="route" aria-label="انتخاب خان"></nav>
+  <small id="saveWarning" role="status" hidden>مرورگر اجازهٔ ذخیره نمی‌دهد. امتیازها فقط تا بستن این صفحه می‌مانند.</small>
+ </div>
+</section>
+<section class="scene" id="comic" aria-label="روایت تصویری" hidden>
+ <header class="strip">
+  <nav class="storyTools" aria-label="گزینه‌های داستان">
+   <button id="leave" class="minor">منوی اصلی</button>
+   <button class="round" id="storySound" aria-label="صدای بازی" title="صدای بازی" aria-pressed="true"><svg><use href="#volume"/></svg></button>
+  </nav>
+  <div><small id="part"></small><h2 id="chapterTitle"></h2></div>
+  <button id="skip" class="minor">رد کردن داستان</button>
+ </header>
+ <article id="spread" aria-live="polite">
+  <div class="illustration" id="previousArt" aria-hidden="true"><div></div></div>
+  <div id="words"><strong id="role"></strong><p id="caption"></p></div>
+  <div class="illustration" id="currentArt" aria-hidden="true"><div></div></div>
+ </article>
+ <footer>
+  <div id="timeline" aria-hidden="true"></div>
+  <nav class="strip" aria-label="کنترل داستان">
+   <button id="prev" class="minor">قاب قبلی</button>
+   <div class="playback"><button id="auto" class="minor">مکث</button><span id="counter"></span></div>
+   <button id="next" class="minor">قاب بعدی</button>
+  </nav>
+ </footer>
+</section>
+<section class="scene" id="battle" hidden>
+ <header class="strip">
+  <button id="exitBattle" class="minor">منوی اصلی</button>
+  <h2>خان اول • نبرد رخش و شیر</h2>
+  <button id="pauseBattle" class="minor">توقف بازی</button>
+ </header>
+ <div id="arena"></div>
+ <div id="tip">حرکت با جهت‌نما، پرش با فاصله، لگد با <bdi>X</bdi> و جاخالی با <bdi>Shift</bdi></div>
+</section>
+<dialog id="popup" aria-labelledby="heading">
+ <button class="round close" aria-label="بستن"><svg><use href="#cross"/></svg></button>
+ <div id="subject" class="kicker"></div>
+ <h2 id="heading" class="gild"></h2>
+ <p id="description"></p>
+ <div id="awards" hidden>
+  <div id="plumes" class="plumes" aria-hidden="true"></div>
+  <strong id="earned"></strong>
+  <div id="merits"></div>
+  <small id="record"></small>
+ </div>
+ <div id="links"></div>
+
+</dialog>
+<audio id="click" preload="auto" src="data:audio/mpeg;base64,__HOOF__"></audio>
+<audio id="victory" preload="auto" src="data:audio/mpeg;base64,__VICTORY__"></audio>
+<audio id="narrator" preload="auto"></audio>
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const home=$("#home"), splash=$("#loading"), popup=$("#popup"), click=$("#click");
+const fa=n=>n.toLocaleString("fa-IR");
+const chapters=__CHAPTERS__;
+for(const box of all(".dust")){
+ for(let i=0;i<34;i++){
+  const fleck=document.createElement("b");
+  fleck.style.cssText="left:"+(i*37%98)+"%;top:"+(47+i*17%60)+"%;width:"+(1+i%3)+"px;aspect-ratio:1;animation-duration:"+(6+i%7)+"s;animation-delay:-"+(i*.83)+"s";
+  box.append(fleck);
+ }
+}
+let loading=false;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function load(){
+ if(loading) return;
+ loading=true;
+ home.inert=true;splash.hidden=false;splash.classList.remove("done");
+ const progress=$("#progress"),dots=all(".knots i"),message=$("#status");
+ progress.style.width="0";dots.forEach(d=>d.classList.remove("lit"));
+ message.textContent="در حال بارگذاری…";
+ const ready=[document.fonts.load("40px Ario"),document.fonts.load("20px Arad"),$("#night").decode(),$("#day").decode()];
+ const loaded=Promise.allSettled(ready);
+ const instant=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const duration=location.hash==="#loading"?580:270;
+ for(let i=0;i<=6;i++){
+  if(i===6) await loaded;
+  const percent=Math.round(i*100/6);
+  progress.style.width=percent+"%";
+  $(".track").setAttribute("aria-valuenow",percent);
+  dots[i].classList.add("lit");
+  message.textContent=i===6?"آمادهٔ سفر":"در حال بارگذاری…  "+fa(percent)+"٪";
+  await pause(instant?15:duration);
+ }
+ splash.classList.add("done");home.inert=false;
+ await pause(instant?0:560);
+ splash.hidden=true;loading=false;
+}
+let sound=true;
+click.volume=.38;
+document.addEventListener("click",event=>{
+ if(sound && event.target.closest("button,a") && !event.target.closest("#sound,#comic,#begin,.library")){
+   click.currentTime=0;click.play().catch(()=>{});
+ }
+},true);
+function setSound(value){
+ sound=value;
+ $("#victory").muted=!sound;
+ $("#narrator").muted=!sound;
+ for(const button of all("#sound,#storySound")){
+   button.setAttribute("aria-pressed",sound);
+   button.querySelector("use").setAttribute("href",sound?"#volume":"#silent");
+ }
+ if(!sound)click.pause();
+}
+$("#sound").onclick=$("#storySound").onclick=e=>{
+ setSound(!sound);
+ if(sound && e.currentTarget.id==="sound"){click.currentTime=0;click.play().catch(()=>{})}
+};
+const full=$("#fullscreen");
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{
+ try{if(document.fullscreenElement) await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
+ catch{full.hidden=true;}
+};
+document.addEventListener("fullscreenchange",()=>{
+ full.title=document.fullscreenElement?"خروج از تمام‌صفحه":"تمام‌صفحه";
+ full.setAttribute("aria-label",full.title);
+});
+function show(subject,title,description){
+ $("#subject").textContent=subject;
+ $("#heading").textContent=title;
+ $("#description").textContent=description;
+ $("#description").hidden=!description;
+ $("#links").replaceChildren();
+ $("#links").className="";
+ if(!popup.open)popup.showModal();
+}
+function action(title,href,primary=false){
+ const a=document.createElement(typeof href==="string"?"a":"button");
+ a.className="choice"+(primary?" primary":"");
+ a.textContent=title;
+ if(typeof href==="string") a.href=href;
+ else a.onclick=href;
+ $("#links").append(a);
+}
+__STORY_JS__
+const dojo=$("#dojo");
+function openDojo(){
+ $("#dojoSky").src=$("#night").src;
+ for(const link of all("#dojo a")){
+   link.search=sound?"":"?mute=1";
+ }
+ home.inert=true;dojo.hidden=false;
+ $("#trainRostam").focus({preventScroll:true});
+}
+$("#labs").onclick=openDojo;
+$("#closeDojo").onclick=()=>{
+ dojo.hidden=true;home.inert=false;
+ $("#labs").focus({preventScroll:true});
+};
+dojo.addEventListener("keydown",event=>{
+ if(event.key==="Escape")$("#closeDojo").click();
+ if(event.key==="ArrowLeft" || event.key==="ArrowRight"){
+   event.preventDefault();
+   $(event.key==="ArrowLeft"?"#trainRakhsh":"#trainRostam").focus();
+ }
+});
+$("#about").onclick=()=>{
+ show("برگرفته از شاهنامهٔ فردوسی","هفت‌خان رستم","کی‌کاووس و سپاهش در مازندران گرفتارند. رستم و رخش برای نجات آن‌ها راه کوتاه و پرخطر هفت‌خان را برمی‌گزینند.");
+ action("نمایش دوبارهٔ بارگذاری",()=>{popup.close();load()});
+};
+$(".close").onclick=()=>popup.close();
+popup.onclick=e=>{if(e.target===popup){
+ const r=popup.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close();
+}};
+document.addEventListener("keydown",event=>{
+ if(popup.open || home.inert) return;
+ const list=all(".options button"),i=list.indexOf(document.activeElement);
+ if(["ArrowDown","ArrowUp"].includes(event.key)){
+  event.preventDefault();
+  list[i<0?0:(i+(event.key==="ArrowDown"?1:-1)+list.length)%list.length].focus();
+ }else if(event.key==="Enter" && document.activeElement===document.body)$("#begin").click();
+});
+if(location.hash==="#training"){
+ splash.hidden=true;
+ if(location.search.includes("mute=1"))setSound(false);
+ openDojo();
+ history.replaceState(null,"",location.pathname);
+}else load();
+})();
+</script>
+</body></html>

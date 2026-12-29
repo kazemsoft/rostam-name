@@ -1,0 +1,10 @@
+{
+  "name": "haft-khan-labs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node labs/rostam/verify.mjs && node labs/rakhsh/verify.mjs && node labs/training/verify.mjs && node labs/menu/verify.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}

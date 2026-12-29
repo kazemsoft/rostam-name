@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142621">
+<title>تمرینگاه رخش | پرش و ضربهٔ سم</title>
+<style>
+:root{color-scheme:dark;--cream:#fff0d6;--ink:#152521;--panel:#223932;--rule:#557164;--muted:#c0d0c3;--gold:#ffce85;--green:#afead3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 68% 0%,#274a40,#152521 70%);color:var(--cream);font-family:Arad,Vazirmatn,"Noto Sans Arabic",Tahoma,Arial,sans-serif}
+main{width:min(1140px,100%);margin:auto;padding:clamp(10px,2.4vw,25px)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 12px}
+h1,p{margin:0}h1{font-size:clamp(23px,4.2vw,35px);line-height:1.26}
+.intro{color:var(--muted);font-size:14px;margin-top:5px}
+button{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #fff4d8;outline-offset:3px}
+.reset{min-height:44px;background:#1f3630;border:1px solid var(--rule);border-radius:11px;padding:4px 11px;font-size:13px;white-space:nowrap;touch-action:manipulation}
+.stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #5d7769;border-radius:20px;background:#183338}
+.stage::before{content:"";display:block;padding-top:43.1%}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.load-state{position:absolute;z-index:2;inset:0;display:grid;place-content:center;padding:18px;text-align:center;background:#142522f7;line-height:1.75;color:var(--cream)}
+.hud{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
+.stats{display:flex;gap:5px}
+.tag{background:#122521f2;border:1px solid #4d6e5f;border-radius:12px;padding:6px 10px;font-size:14px;min-width:55px;line-height:1.35}
+.tag small{display:block;color:var(--muted);font-size:12px;margin:0 0 2px}.tag strong{color:var(--gold);font-size:15px}
+.stats .tag:last-child strong{color:var(--green)}
+#fenceLife{color:#ffcb78;letter-spacing:1px}
+.message{position:absolute;inset:auto 10px 7%;display:flex;justify-content:center;pointer-events:none}
+.message span{max-width:100%;text-align:center;background:#142522f0;border:1px solid var(--rule);padding:5px 13px;border-radius:100px;font-size:clamp(12px,2.5vw,16px);line-height:1.45}
+.message[data-tone=gold] span{border-color:#b1864d;color:#ffe4a8}.message[data-tone=green] span{border-color:#70a68b;color:#b9f4d8}
+.controls{display:flex;direction:ltr;justify-content:space-between;gap:6px;padding-top:10px}
+.cluster{display:flex;gap:7px}.pad{display:grid;place-items:center;place-content:center;gap:2px;min-height:56px;min-width:clamp(47px,12vw,80px);background:#203931;border:1px solid #527465;border-radius:12px;font-weight:700;font-size:14px;line-height:1.15;touch-action:none;user-select:none}
+.pad b{font-size:22px;font-weight:500;line-height:1}.pad[data-input=kick]{background:#5b4129;border-color:#967344;color:#ffe2af}
+#sound{background:transparent;color:var(--muted);font-size:12px;min-width:40px;padding:2px 4px}
+#sound[aria-pressed=false]{opacity:.7}
+.pad.engaged,.pad:active{background:#41685a;transform:translateY(1px)}.pad[data-input=kick].engaged,.pad[data-input=kick]:active{background:#856239}
+.help{margin:9px 5px 0;color:#d0dfd6;font-size:13px;text-align:center;line-height:1.6}
+@media (max-width:570px) and (orientation:portrait){
+  .stage::before{padding-top:82%}.intro{font-size:13px}header{align-items:center;margin-bottom:8px}.hud{inset:7px}
+  .tag{padding:5px 6px}.tag small{font-size:11px}.tag strong{font-size:14px}.cluster{gap:4px}
+  .pad{min-width:clamp(45px,14vw,76px)}.message{bottom:6%}
+}
+@media (max-height:490px) and (orientation:landscape){
+  main{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));width:min(100%,calc((100dvh - 60px) * 2.32))}
+  header,.help{display:none}.controls{padding-top:4px}.pad{min-height:45px}
+}
+body.campaign{background:#031a1d;display:grid;place-items:center;min-height:100dvh}
+.campaign header,.campaign .help{display:none}
+.campaign main{width:min(100%,calc((100dvh - 81px) * 2.32));padding:5px}
+.campaign .stage{border-color:#a8844b}
+.duel,.campaign .hud{display:none}
+.campaign .duel{
+  --portrait:clamp(50px,8.2vw,102px);display:flex;direction:ltr;align-items:center;
+  position:absolute;inset:3% 2% auto;justify-content:space-between;pointer-events:none;
+}
+.side{display:flex;align-items:center;width:35%;--segments:3;--color:#37d9ad;--shade:#107772}
+.enemy{flex-direction:row-reverse;--segments:4;--color:#ff9251;--shade:#b93527}
+.portrait{
+  position:relative;z-index:1;flex:none;width:var(--portrait);aspect-ratio:1;border-radius:50%;
+  border:3px solid #ffdc93;box-shadow:0 0 0 2px #583a23,0 0 0 3px #dca35a,0 5px 12px #000b,inset 0 0 0 3px #341e14aa;
+  background:center/cover url(data:image/webp;base64,__PLAYER__);
+}
+.enemy .portrait{background-image:url(data:image/webp;base64,__ENEMY__);transform:scaleX(-1)}
+.life{
+  position:relative;flex:1;margin:0 0 0 -7px;overflow:hidden;height:clamp(14px,2.1vw,27px);
+  border:2px solid #f3c477;border-radius:0 5px 18px 0;background:#25191c;box-shadow:0 0 0 2px #513525,0 3px 9px #0008;
+}
+.enemy .life{transform:scaleX(-1);margin:0 -7px 0 0}
+.life i{display:block;height:100%;background:linear-gradient(#fff9,var(--color) 22%,var(--shade));transform-origin:left;transition:transform .23s ease}
+.life:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#211710c9 2px,transparent 2px) repeat-x;background-size:calc(100% / var(--segments)) 100%}
+.camp{width:24%;text-align:center;color:#ffdf91;background:#06242adc;border:1px solid #9d7745;border-radius:12px;padding:7px 9px;font-size:clamp(11px,1.3vw,16px)}
+.campStats{display:flex;justify-content:space-around;gap:6px;direction:rtl}
+.campStats b{font-size:.92em}
+.route{position:relative;height:3px;margin:9px 5px 5px;background:#dcb67799}
+.route i{position:absolute;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);background:#4bffcb;border:1px solid #0a2728;box-shadow:0 0 0 1px #fff3;border-radius:50%}
+.route #lionMark{background:#ff854d;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+.route:before{content:"";position:absolute;left:0;bottom:-2px;border:5px solid transparent;border-left:8px solid #ffdc93}
+@media(max-width:680px){
+ .camp{font-size:10px;padding:4px 3px}
+ .campStats{gap:1px}
+ .campStats span{display:grid}
+ .portrait{border-width:2px}
+ .route i{width:7px;height:7px}
+}
+.campaign .message{bottom:4%}
+@media(max-aspect-ratio:1/1){
+ .campaign main{width:100%}
+ .campaign .stage::before{padding-top:76%}
+ .campaign .controls{padding-top:3vh}
+}
+@media(max-width:350px){
+ .campaign .pad{min-width:0;padding:2px;font-size:12px;width:14vw}
+ .campaign .controls,.campaign .cluster{gap:3px}
+ .campaign .tag{min-width:0;padding:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>تمرینگاه رخش</h1><p class="intro">پرش، لگد و رویارویی با شیر</p></div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:end">
+    <button class="reset" id="scenario" type="button">حفاظت از رستم</button>
+    <button class="reset" id="reset" type="button">شروع دوباره</button>
+  </div>
+</header>
+<section class="stage" aria-label="زمین تمرین پرش رخش">
+  <canvas id="canvas" aria-hidden="true"></canvas>
+  <p class="load-state" id="loading" role="status">در حال بارگذاری بازی…</p>
+  <noscript><p class="load-state" role="status">برای اجرا، فایل HTML ذخیره‌شده را در مرورگر به‌روز باز کن.</p></noscript>
+  <div class="hud">
+    <div class="tag"><small>حرکت رخش</small><strong id="action">ایستاده</strong></div>
+    <div class="stats">
+      <div class="tag"><small>عبور</small><strong id="clears">۰</strong></div>
+      <div class="tag"><small>ضربهٔ هوایی</small><strong id="hits">۰</strong></div>
+    </div>
+  </div>
+  <div class="duel">
+    <div class="side">
+      <div class="portrait"></div>
+      <div class="life" role="meter" aria-label="جان رخش" aria-valuemin="0" aria-valuemax="3" id="horseLife"><i id="horseBar"></i></div>
+    </div>
+    <div class="camp">
+      <div class="campStats"><span>رستم <b id="guardLife"></b></span><span>حصار <b id="fenceLife"></b></span></div>
+      <div class="route" aria-label="فاصله تا اردوگاه"><i id="lionMark"></i><i id="horseMark"></i></div>
+    </div>
+    <div class="side enemy">
+      <div class="portrait"></div>
+      <div class="life" role="meter" aria-label="جان شیر" aria-valuemin="0" aria-valuemax="4" id="lionLife"><i id="lionBar"></i></div>
+    </div>
+  </div>
+  <p class="message" id="message"><span id="hint" role="status">به طرف سنگ حرکت کن و از رویش بپر.</span></p>
+</section>
+<nav class="controls" aria-label="کنترل‌های رخش">
+  <div class="cluster">
+    <button class="pad" data-input="left" aria-label="حرکت به چپ" type="button"><b aria-hidden="true">‹</b><span>چپ</span></button>
+    <button class="pad" data-input="right" aria-label="حرکت به راست" type="button"><b aria-hidden="true">›</b><span>راست</span></button>
+  </div>
+  <button class="pad" id="sound" type="button" aria-label="صدای بازی" aria-pressed="true"><b id="speaker" aria-hidden="true">🔊</b><span>صدا</span></button>
+  <div class="cluster">
+    <button class="pad" data-input="jump" aria-label="پرش" type="button"><b aria-hidden="true">↑</b><span>پرش</span></button>
+    <button class="pad" data-input="dodge" aria-label="جاخالی" type="button"><b aria-hidden="true">»</b><span>جاخالی</span></button>
+    <button class="pad" data-input="kick" aria-label="لگد با دو سم عقب" type="button"><b aria-hidden="true">✹</b><span>لگد</span></button>
+  </div>
+</nav>
+<p class="help">جهت را نگه دار تا رخش بدود. برای پرش دوگانه، دو بار پرش بزن یا آن را نگه دار.<br>فاصله برای پرش، <bdi>X</bdi> برای لگد و <bdi>Shift</bdi> برای جاخالی</p>
+</main>
+<script>
+(() => {
+"use strict";
+const campaign=false;
+const training=!campaign, horse=true;
+let paused=false,finished=false,horseLife=3,guard=2;
+const assetData = __ART__;
+const soundData = __SOUNDS__;
+const byId=id=>document.getElementById(id);
+const canvas=byId("canvas"), ctx=canvas.getContext("2d",{alpha:false}), stage=canvas.parentElement;
+const W=campaign||training?15200:1580,EDGE=98,H=campaign||training?630:454,GROUND=330,BODY_HALF=29,BODY_HEIGHT=92,STEP=1/120,GRAVITY=1340;
+const KICK_TURN=.105,KICK_REACH=.257,KICK_END=.414;
+const clamp=(x,low,high)=>Math.min(high,Math.max(low,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const toward=(x,target,maximum)=>x+clamp(target-x,-maximum,maximum);
+const num=new Intl.NumberFormat("fa-IR");
+const imageFrom=url=>{const im=new Image();im.src=url;return im;};
+const forest=imageFrom(assetData.forest);
+const poses=Object.fromEntries(Object.entries(assetData).filter(([name])=>name!=="forest").map(([name,[w,h,ox,oy,url]])=>[name,{w,h,ox,oy,image:imageFrom(url)}]));
+const controls=[...document.querySelectorAll("[data-input]")];
+const keys=new Map(), pointers=new Map(), effects=[];
+const keyMap={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ArrowUp:"jump",Space:"jump",KeyX:"kick",KeyJ:"kick",ShiftLeft:"dodge",ShiftRight:"dodge"};
+/* LANDSCAPE */
+const groundAt=x=>campaign||training?trailHeight(x):GROUND;
+const Names={log:"تنه‌های درخت",ruin:"سنگ نقش‌دار",cart:"گاری",stone:"سنگ",fence:"حصار",dummy:"آدمک",crate:"جعبه",lion:"شیر"};
+const kindOf=t=>t.kind||t.id;
+const breakable=t=>kindOf(t)==="crate" || kindOf(t)==="cart";
+const platform=t=>t.id==="fence" || ["stone","log","ruin"].includes(kindOf(t));
+const holds=action=>[...keys.values(),...pointers.values()].includes(action);
+const moveInput=()=>Number(holds("right"))-Number(holds("left"));
+const left=t=>t.x-t.w/2, right=t=>t.x+t.w/2;
+const bottom=t=>groundAt(t.x)+t.y;
+const targetTop=t=>bottom(t)-t.h;
+const active=t=>t.hp>0 && t.phase!=="pounce" && !t.vault;
+let zoom=1,wide=1050,cameraY=GROUND;
+let player, obstacles, lion, fence, trail, camera=0, viewWidth=campaign?1050:W, renderScale=1, worldTime=0;
+let defending=window.location?.search.includes("mode=defend") ?? false;
+const rostam={x:83,flash:0};
+let messageUntil=0, messageKey="", labelKey="", lastFrame=0, accumulator=0, airHits=0;
+const cleared=new Set();
+
+let audioContext, soundEnabled=true;
+const clips={}, playing=new Set(), nextSound={};
+function enableAudio(){
+  if(!soundEnabled || !window.AudioContext) return;
+  if(!audioContext){
+    try{
+      audioContext=new window.AudioContext();
+      for(const [name,data] of Object.entries(soundData)){
+        const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        clips[name]=audioContext.decodeAudioData(bytes.buffer).catch(()=>null);
+      }
+    }catch{ return; }
+  }
+  if(audioContext.state==="suspended") audioContext.resume().catch(()=>{});
+}
+function silence(){
+  for(const source of playing) source.stop();
+  playing.clear();
+}
+async function playSound(name,volume=1,rate=1,cooldown=0){
+  if(!soundEnabled || !clips[name] || worldTime<nextSound[name]) return;
+  nextSound[name]=worldTime+cooldown;
+  const buffer=await clips[name];
+  if(!buffer || !soundEnabled || document.hidden) return;
+  const source=audioContext.createBufferSource(), gain=audioContext.createGain();
+  source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=volume;
+  source.connect(gain);gain.connect(audioContext.destination);
+  source.onended=()=>playing.delete(source);
+  playing.add(source);source.start();
+}
+byId("sound").addEventListener("click",event=>{
+  soundEnabled=!soundEnabled;
+  if(campaign)window.parent.postMessage(soundEnabled?"soundOn":"soundOff","*");
+  event.currentTarget.setAttribute("aria-pressed",String(soundEnabled));
+  byId("speaker").textContent=soundEnabled?"🔊":"🔇";
+  if(soundEnabled){enableAudio();playSound("hoof",.5);}
+  else silence();
+  if(event.detail>0) event.currentTarget.blur();
+});
+
+function clearInputs(){
+  keys.clear();pointers.clear();
+  for(const button of controls) button.classList.remove("engaged");
+}
+function notify(text,tone="",seconds=2){
+  if(text!==messageKey){byId("hint").textContent=text;byId("message").dataset.tone=tone;messageKey=text;}
+  messageUntil=worldTime+seconds;
+}
+function updateScores(){
+  if(campaign){
+    byId("fenceLife").textContent="▰".repeat(fence.hp)+"▱".repeat(fence.max-fence.hp);
+    byId("guardLife").textContent="◆".repeat(guard)+"◇".repeat(2-guard);
+    for(const [id,hp,max] of [["horse",horseLife,3],["lion",lion.hp,lion.max]]){
+      byId(id+"Bar").style.transform="scaleX("+hp/max+")";
+      byId(id+"Life").setAttribute("aria-valuenow",hp);
+    }
+    return;
+  }
+  byId("clears").textContent=num.format(cleared.size);
+  byId("hits").textContent=num.format(airHits);
+}
+function reset(){
+  clearInputs();
+  silence();
+  for(const name in nextSound) delete nextSound[name];
+  byId("scenario").textContent=defending?"مسیر موانع":"حفاظت از رستم";
+  paused=finished=false;horseLife=3;guard=2;
+  const startX=training?2650:campaign?W-170:defending?950:191, lionX=campaign?10030:defending?1470:1223;
+  const direction=campaign?-1:1, strength=campaign?4:3;
+  rostam.x=campaign?108:defending?1140:83;rostam.flash=0;
+  player={x:startX,oldX:startX,y:groundAt(startX),oldY:groundAt(startX),vx:0,vy:0,face:direction,heading:direction,floor:"ground",coyote:.1,
+    runTime:0,jumps:0,airTime:0,falls:0,falling:false,lastBank:startX,
+    jumpBuffer:0,kickBuffer:0,dodgeBuffer:0,kick:0,kickAir:false,kickDirection:1,kickHits:new Set(),
+    dodge:0,dodgeCooldown:0,stagger:0,landing:0,recoil:0,rebounding:false,stepDistance:0,takeoffX:startX,leapHits:new Set()};
+  if(training){
+    lion=null;obstacles=[];worldTime=0;airHits=0;cleared.clear();effects.length=0;
+    beginLessons();
+    return;
+  }
+  lion={id:"lion",x:lionX,y:0,w:106,h:93,hp:strength,max:strength,face:-1,heading:-1,phase:"chase",timer:0,
+    from:lionX,to:lionX,flash:0,braced:0,duel:0,travel:0,moving:false,target:null};
+  lion.previousTop=targetTop(lion);
+  obstacles=[
+    {id:"stone",x:314,y:0,w:76,h:58,hp:1,max:1,flash:0},
+    {id:"dummy",x:588,y:0,w:62,h:97,hp:2,max:2,flash:0},
+    {id:"crate",x:835,y:0,w:58,h:52,hp:1,max:1,flash:0},
+    lion
+  ];
+  if(campaign){
+    fence={id:"fence",x:273,y:0,w:62,h:89,hp:2,max:2,flash:0};
+    // Each prop has its own identity for jumping, collision, and one hit per kick.
+    trail=[
+      [760,"ruin",128,78],[1190,"crate",58,52],[1620,"log",142,55],
+      [2050,"stone",84,62],[2480,"crate",58,52],[2910,"ruin",88,58],
+      [3340,"cart",116,72],[3770,"log",122,48],[4200,"ruin",105,65],
+      [4600,"cart",106,65],[4850,"log",135,52],[6190,"log",127,50],
+      [7830,"cart",103,63],[9200,"crate",58,52],[9650,"ruin",89,59],
+      [11400,"log",130,50],[12810,"cart",106,65]
+    ].map(([x,kind,w,h],i)=>({id:"prop"+i,kind,x,y:0,w,h,hp:1,max:1,flash:0}));
+    obstacles=[fence,...trail,lion];
+  }
+  lion.target=nearestTarget();
+  worldTime=0;airHits=0;labelKey="";effects.length=0;cleared.clear();
+  if(campaign){zoom=1;viewWidth=wide;cameraY=groundAt(player.x)}
+  camera=campaign?W-viewWidth:clamp(player.x-viewWidth*.41,0,W-viewWidth);
+  updateScores();
+  notify(campaign?"به چپ بتاز! دو پیکان یعنی پرش دوگانه.":defending?"شیر به سمت رستم می‌رود! خودت را بین آن‌ها برسان.":"از روی سنگ بپر و مراقب شیر باش.","",3);
+}
+function request(action){
+  if(!player || finished || paused || (campaign && (!lion.hp || !horseLife))) return;
+  enableAudio();
+  if(action==="jump") player.jumpBuffer=.14;
+  if(action==="kick") player.kickBuffer=.15;
+  if(action==="dodge") player.dodgeBuffer=.12;
+}
+byId("reset").addEventListener("click",event=>{if(player) reset();if(event.detail>0)event.currentTarget.blur();});
+byId("scenario").addEventListener("click",event=>{
+  defending=!defending;
+  if(player) reset();
+  if(event.detail>0)event.currentTarget.blur();
+});
+window.addEventListener("keydown",event=>{
+  if(event.ctrlKey || event.metaKey || event.altKey) return;
+  if(event.code==="Space" && event.target instanceof HTMLButtonElement && !event.target.dataset.input) return;
+  const action=keyMap[event.code];
+  if(!action) return;
+  event.preventDefault();
+  if(!event.repeat){keys.set(event.code,action);request(action);}
+});
+window.addEventListener("keyup",event=>keys.delete(event.code));
+window.addEventListener("blur",()=>{clearInputs();lastFrame=0;accumulator=0;});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInputs();silence();lastFrame=0;accumulator=0;}});
+for(const button of controls){
+  const action=button.dataset.input;
+  button.addEventListener("pointerdown",event=>{
+    if(event.button!==0) return;
+    event.preventDefault();
+    pointers.set(event.pointerId,action);
+    button.setPointerCapture(event.pointerId);
+    button.classList.add("engaged");
+    request(action);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    button.addEventListener(type,event=>{
+      pointers.delete(event.pointerId);
+      if(![...pointers.values()].includes(action)) button.classList.remove("engaged");
+    });
+  }
+  button.addEventListener("click",event=>{
+    if(event.detail!==0 || !player) return;
+    if(action==="left" || action==="right"){
+      player.face=action==="left"?-1:1;
+      player.vx=125*player.face;
+    }else request(action);
+  });
+}
+function burst(x,y,color,count){
+  for(let i=0;i<count;i++){
+    const angle=Math.PI*2*i/count+.38,speed=48+(i%6)*23;
+    effects.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-19,life:.27+(i%4)*.06,color});
+  }
+}
+function damage(target,kind){
+  if(!target.hp || platform(target)) return;
+  const amount=kind==="stomp" ? .5 : 1;
+  target.hp=Math.max(0,target.hp-amount);target.flash=.24;
+  if(breakable(target) && !target.hp) playSound("smash",.85);
+  else playSound("hit",.9,kind==="stomp" ? .85 : 1.08);
+  if(kind!=="ground"){airHits++;player.leapHits.add(target.id);}
+  if(target.id==="lion"){
+    target.flashTime=target.flash=campaign && kind==="ground" && target.hp ? .9 : .73;
+    target.phase=target.hp?"recover":"down";
+    if(!target.vault)target.y=0;
+    target.timer=target.hp ? (campaign ? .48-.22*fury() : .85-.28*fury()) : 0;
+    if(campaign && target.hp && kind==="ground")target.braced=.9;
+  }
+  burst(target.x,Math.max(targetTop(target)+16,bottom(target)-85),breakable(target)?"#ffc776":"#b9ebcf",target.hp?9:17);
+  if(training){practiceHit(target,kind);return;}
+  updateScores();
+  const labels={ground:"لگد با دو سم عقب",air:"لگد هوایی",stomp:"ضربهٔ فرود"};
+  const result=!target.hp && breakable(target)?Names[kindOf(target)]+" شکست!":!target.hp && target.id==="lion"?"آفرین رخش! شیر خسته شد و دست از حمله کشید.":labels[kind]+" به "+Names[kindOf(target)]+" رسید!";
+  notify(result,"green",lion.hp?1.3:5);
+}
+function jump(){
+  player.jumps=1;player.airTime=0;player.takeoffY=player.y;
+  playSound("neigh",.63,1,4);
+  playSound("hoof",.55,.87);
+  player.vy=-665;player.floor=null;player.coyote=0;player.jumpBuffer=0;
+  player.takeoffX=player.x;player.leapHits.clear();player.landing=0;
+  burst(player.x,player.y-2,"#d7b87d",5);
+}
+function doubleJump(p){
+  p.jumps=2;p.jumpBuffer=0;
+  // An early second tap must still lift higher than the original jump.
+  const lift=Math.max(0,p.y-(p.takeoffY-(campaign||training?260:205)));
+  p.vy=-Math.min(campaign||training?820:660,Math.sqrt(2*GRAVITY*lift));
+  burst(p.x,p.y,"#ffdc8a",14);
+  playSound("hoof",.67,1.3);
+}
+// Split the impact between the two bodies. Against a wall the other body
+// travels farther, but neither can cross an intact obstacle.
+const IMPACT=.36;
+function separateFighters(landing){
+  const p=player;
+  const side=Math.sign((landing?p.takeoffX:p.x)-lion.x) || -p.face;
+  const distance=Math.max(0,304-(p.x-lion.x)*side);
+  let horseRoom=side>0?W-EDGE-p.x:p.x-EDGE;
+  for(const t of obstacles){
+    if(t===lion || !t.hp)continue;
+    const free=side>0?left(t)-p.x-BODY_HALF:p.x-BODY_HALF-right(t);
+    if(free>=0)horseRoom=Math.min(horseRoom,free);
+  }
+  if(campaign && p.floor==="ground"){
+    for(const [a,b] of gaps){
+      const free=side>0?a-p.x:p.x-b;
+      if(free>=0)horseRoom=Math.min(horseRoom,Math.max(0,free-BODY_HALF));
+    }
+  }
+  const lionRoom=lion.vault?0:Math.abs(lionLimit(lion.x-side*distance)-lion.x);
+  const horseMove=Math.min(horseRoom,Math.max(distance*.52,distance-lionRoom));
+  const lionMove=Math.min(lionRoom,distance-horseMove);
+  p.recoil=IMPACT;p.kickBuffer=0;p.dodge=0;
+  p.knock=side*horseMove;
+  if(landing){p.rebounding=true;p.vy=-245;p.coyote=0}
+  lion.knock=lionMove>0?{start:lion.x,dx:-side*lionMove,time:0}:null;
+  lion.duel=1.35;
+  if(lion.hp)lion.timer=Math.max(lion.timer,.56);
+}
+function pushBack(p,t,landing){
+  if(campaign && t===lion){
+    separateFighters(landing);
+    return;
+  }
+  if(landing){
+    // Return to the side the jump started from, even after crossing the target's centre.
+    const gap=t.w/2+BODY_HALF+34;
+    let side=Math.sign(p.takeoffX-t.x) || -p.face;
+    if(t.x+side*gap<EDGE || t.x+side*gap>W-EDGE) side=-side;
+    p.rebounding=true;
+    p.vy=-245;
+    p.recoil=.36;
+    p.vx=(t.x+side*gap-p.x)/p.recoil;
+    p.coyote=0;
+  }else if(!p.rebounding){
+    p.recoil=.14;
+    p.vx=-p.kickDirection*240;
+  }
+}
+function support(){
+  if(player.floor==="ground") return !campaign || !gapAt(player.x);
+  return obstacles.some(t=>t.id===player.floor && active(t) &&
+    player.x+BODY_HALF>left(t)+1 && player.x-BODY_HALF<right(t)-1);
+}
+function horizontal(p,dx){
+  let x=clamp(p.x+dx,EDGE,W-EDGE);
+  for(const t of obstacles){
+    if(!active(t) || p.y<=targetTop(t)+.3 || p.y-BODY_HEIGHT>=bottom(t) ||
+       x+BODY_HALF<=left(t) || x-BODY_HALF>=right(t)) continue;
+    if(dx>0 && p.x<=t.x) x=Math.min(x,left(t)-BODY_HALF);
+    if(dx<0 && p.x>=t.x) x=Math.max(x,right(t)+BODY_HALF);
+  }
+  return x;
+}
+function land(p,previousY){
+  if(p.vy<0) return;
+  let surface=campaign && gapAt(p.x)?Infinity:groundAt(p.x),target=null;
+  if(campaign && previousY>surface+5 && p.oldX!==p.x && gapAt(p.oldX))return;
+  for(const t of obstacles){
+    // A lunging lion can be landed on from above even while its sides are passable.
+    const previousTop=t===lion ? lion.previousTop : targetTop(t);
+    if(!t.hp || (p.rebounding && !platform(t)) || p.x+BODY_HALF-6<=left(t) || p.x-BODY_HALF+6>=right(t) ||
+        previousY>previousTop+.25 || p.y<targetTop(t)) continue;
+    if(targetTop(t)<surface){surface=targetTop(t);target=t;}
+  }
+  if(p.y<surface) return;
+  p.y=surface;
+  if(target && !platform(target)){
+    if(!p.kick || !p.kickHits.has(target.id)){
+      if(p.kick) p.kickHits.add(target.id);
+      damage(target,p.kickAir && kickActive(p)?"air":"stomp");
+    }
+    pushBack(p,target,true);
+    burst(p.x,p.y-2,"#cfe6ab",9);
+    return;
+  }
+  if(p.vy>200){p.landing=.13;burst(p.x,p.y-1,"#d7b87d",7);playSound("hoof",.8,.74);}
+  p.floor=target?target.id:"ground";
+  p.jumps=0;
+  p.rebounding=false;
+  p.vy=0;
+}
+const kickActive=p=>p.kick>=KICK_TURN && p.kick<=KICK_REACH;
+function strike(p){
+  if(!kickActive(p)) return;
+  const far=p.x+p.kickDirection*107, near=p.x-p.kickDirection*6;
+  const attackLeft=Math.min(far,near),attackRight=Math.max(far,near);
+  const attackTop=p.y-(p.kickAir?68:98),attackBottom=p.y+(p.kickAir?22:-18);
+  for(const t of obstacles){
+    if(!t.hp || platform(t) || p.kickHits.has(t.id) || attackRight<=left(t) || attackLeft>=right(t) ||
+       attackBottom<=targetTop(t) || attackTop>=bottom(t)) continue;
+    p.kickHits.add(t.id);
+    if(t===lion && t.braced>0 && !p.kickAir){
+      notify("شیر گارد گرفته! بپر یا کمی صبر کن.","gold",.7);
+      continue;
+    }
+    damage(t,p.kickAir?"air":"ground");
+    pushBack(p,t,false);
+  }
+}
+function checkClears(){
+  if(player.floor || player.rebounding) return;
+  for(const t of obstacles){
+    if(!t.hp || player.leapHits.has(t.id) || cleared.has(t.id) || player.y>targetTop(t)+.25) continue;
+    const overRight=player.takeoffX+BODY_HALF<=left(t) && player.x-BODY_HALF>=right(t);
+    const overLeft=player.takeoffX-BODY_HALF>=right(t) && player.x+BODY_HALF<=left(t);
+    if(overRight || overLeft){
+      cleared.add(t.id);updateScores();
+      if(!training && !campaign)notify("رخش از روی "+Names[t.id]+" پرید!","green",1.26);
+    }
+  }
+}
+function fallInGap(p,dt){
+  if(!p.falling){
+    p.falls++;
+    p.falling=true;p.vx=0;p.kick=0;p.dodge=0;p.knock=0;p.recoil=0;
+    playSound("neigh",.62,.92,1);
+  }
+  p.vy+=GRAVITY*dt;p.y+=p.vy*dt;
+  if(p.y<groundAt(p.x)+435)return;
+  // No health penalty: time lost to the lion is the cost of missing the jump.
+  const [a,b]=gapAt(p.x);
+  const x=p.lastBank<=a?a-166:b+166;
+  Object.assign(p,{x,oldX:x,y:groundAt(x),oldY:groundAt(x),floor:"ground",
+    falling:false,vx:0,vy:0,stagger:.3,jumps:0,rebounding:false,runTime:0,
+    kickBuffer:0,dodgeBuffer:0,jumpBuffer:0,coyote:.1});
+  burst(x,p.y,"#e2cb87",10);
+  notify(doubleGap([a,b])?"لبهٔ پرتگاه، پرش را نگه دار!":"کمی نزدیک‌تر به لبه بپر.","gold",1.3);
+}
+function updateHorse(dt){
+  const p=player;
+  p.oldX=p.x;p.oldY=p.y;
+  if(p.falling){fallInGap(p,dt);return;}
+  if(campaign && p.floor)p.lastBank=p.x;
+  for(const key of ["jumpBuffer","kickBuffer","dodgeBuffer","dodge","dodgeCooldown","stagger","landing","recoil"]) p[key]=Math.max(0,p[key]-dt);
+  const steer=moveInput();
+  if(!steer || steer!==p.face || p.stagger || p.recoil || p.kick) p.runTime=0;
+  else if(p.floor) p.runTime+=dt;
+  if(steer && !p.dodge && !p.stagger && !p.kick && !p.rebounding) p.face=steer;
+  p.coyote=p.floor ? .10 :Math.max(0,p.coyote-dt);
+  if(p.jumpBuffer && p.coyote && !p.dodge && !p.stagger) jump();
+  else if(!p.floor && p.jumps===1 && !p.rebounding && !p.stagger){
+    p.airTime+=dt;
+    if((p.jumpBuffer && p.airTime>=.09) || (holds("jump") && p.airTime>=.38)) doubleJump(p);
+  }
+  if(p.dodgeBuffer && p.floor && !p.dodgeCooldown && !p.kick && !p.stagger){
+    p.dodge=.27;p.dodgeCooldown=.53;p.dodgeBuffer=0;
+    burst(p.x,p.y-5,"#a4d8bb",5);
+  }
+  if(p.kickBuffer && !p.kick && !p.dodge && !p.stagger && !p.rebounding && !p.knock){
+    p.kick=dt;p.kickAir=!p.floor;p.kickDirection=p.face;p.kickBuffer=0;p.kickHits.clear();
+  }else if(p.kick){
+    p.kick+=dt;
+    if(p.kick>=KICK_END) p.kick=0;
+  }
+  if(p.knock){
+    p.vx=p.knock*2*p.recoil/(IMPACT*IMPACT);
+    if(!p.recoil)p.knock=0;
+  }else if(p.dodge) p.vx=p.face*(p.dodge>.063?525:320);
+  else if(p.stagger) p.vx=toward(p.vx,0,2250*dt);
+  else if(!p.recoil){
+    const speed=p.kick && !p.kickAir?185:(campaign||training) && p.jumps===2?490:p.runTime>=.42?465:351;
+    p.vx=p.rebounding?0:toward(p.vx,steer*speed,(p.floor?2410:1900)*dt);
+  }
+  const oldX=p.x, dx=p.vx*dt;
+  p.x=horizontal(p,dx);
+  if(p.x===oldX && p.floor && steer){p.vx=0;p.runTime=0;}
+  if(p.floor==="ground" && (!campaign || !gapAt(p.x)))p.y=groundAt(p.x);
+  if(p.floor && !support()) p.floor=null;
+  if(!p.floor){
+    p.vy=Math.min(930,p.vy+GRAVITY*dt);
+    p.y+=p.vy*dt;
+    if(campaign && gapAt(p.x) && p.y>groundAt(p.x)+5 && !p.coyote && p.vy>0){
+      fallInGap(p,0);return;
+    }
+    land(p,p.oldY);
+  }
+  strike(p);
+  checkClears();
+  if(p.floor){
+    const beat=Math.floor(p.stepDistance/63);
+    p.stepDistance=(p.stepDistance+Math.abs(p.x-oldX))%126;
+    if(beat!==Math.floor(p.stepDistance/63) && !p.landing && !p.recoil)
+      playSound("hoof",.46,beat ? .95 : 1.12);
+  }
+}
+function nearestTarget(){
+  if(campaign){
+    // Keep racing to camp until the horse intercepts in the same stretch of trail.
+    const between=t=>t.hp && t.x>Math.min(lion.x,player.x) && t.x<Math.max(lion.x,player.x);
+    const separated=gaps.some(([a,b])=>Math.min(lion.x,player.x)<b && Math.max(lion.x,player.x)>a);
+    if(!separated && (player.x<lion.x || player.x-lion.x<(lion.duel>0?375:260)) && !between(fence) && !trail.some(between))return player;
+    return fence.hp?fence:rostam;
+  }
+  return Math.abs(lion.x-rostam.x)<Math.abs(lion.x-player.x)?rostam:player;
+}
+const fury=()=>1-lion.hp/lion.max;
+const warningTime=()=>campaign ? .83-.44*fury() : 1.05-.51*fury();
+const attackTime=()=>campaign ? .39-.12*fury() : .43-.13*fury();
+function lionLimit(destination){
+  // The lion cannot walk or lunge through a solid prop, even at full speed.
+  let x=clamp(destination,EDGE,W-EDGE);
+  if(campaign && !lion.vault){
+    for(const [a,b] of gaps){
+      if(lion.x>=b)x=Math.max(x,b+lion.w/2);
+      if(lion.x<=a)x=Math.min(x,a-lion.w/2);
+    }
+  }
+  for(const t of obstacles){
+    if(t===lion || !t.hp || (lion.vault && bottom(lion)<=targetTop(t))) continue;
+    if(right(lion)<=left(t)) x=Math.min(x,left(t)-lion.w/2);
+    if(left(lion)>=right(t)) x=Math.max(x,right(t)+lion.w/2);
+  }
+  return x;
+}
+function vaultGap([a,b]){
+  const from=lion.x,to=a-93;
+  lion.face=-1;
+  lion.vault={from,to,elapsed:0,duration:doubleGap([a,b])?1.18:.91,
+    height:doubleGap([a,b])?203:144,startY:groundAt(from),endY:groundAt(to)};
+  lion.phase="chase";
+}
+function vaultStone(stone){
+  const to=stone.x+lion.face*((stone.w+lion.w)/2+62);
+  const from=lion.x;
+  lion.vault={from,to,elapsed:0,duration:.77-.12*fury(),
+    height:stone.h+74,startY:groundAt(from),endY:groundAt(to)};
+  lion.phase="chase";
+}
+function advanceVault(dt){
+  const v=lion.vault;
+  v.elapsed+=dt;
+  const u=Math.min(1,v.elapsed/v.duration);
+  const x=lerp(v.from,v.to,u);
+  const foot=lerp(v.startY,v.endY,u)-4*v.height*u*(1-u);
+  lion.y=foot-groundAt(lion.x);
+  lion.x=lionLimit(x);
+  lion.y=foot-groundAt(lion.x);
+  if(u===1){
+    lion.vault=null;
+    lion.y=0;
+    burst(lion.x,groundAt(lion.x)-2,"#bfa67c",5);
+  }
+}
+function updateLion(dt){
+  lion.previousTop=targetTop(lion);
+  if(lion.braced>0)lion.braced=Math.max(0,lion.braced-dt);
+  lion.moving=false;
+  if(lion.duel>0)lion.duel-=dt;
+  if(lion.vault){advanceVault(dt);return;}
+  if(lion.knock){
+    const k=lion.knock;
+    k.time+=dt;
+    const u=Math.min(1,k.time/IMPACT);
+    lion.x=lionLimit(k.start+k.dx*u*(2-u));
+    if(u===1)lion.knock=null;
+  }
+  if(!lion.hp){lion.timer+=dt;return;}
+  lion.timer-=dt;
+  if(lion.phase==="recover"){
+    if(lion.timer>0) return;
+    lion.phase="chase";
+  }
+  if(lion.phase!=="pounce"){
+    let target=nearestTarget();
+    if(campaign && target!==player){
+      // Trail is ordered from the camp outwards. Approach the next obstacle from the right.
+      const prop=trail.findLast(t=>t.hp && t.x<lion.x);
+      const gap=gaps.findLast(([a,b])=>b<=lion.x);
+      if(gap && (!prop || gap[1]>prop.x)){
+        if(lion.x-gap[1]<=106){vaultGap(gap);return;}
+      }else if(prop && breakable(prop))target=prop;
+      else if(prop && left(lion)-right(prop)<=62){
+        lion.face=-1;vaultStone(prop);return;
+      }
+    }
+    if(target!==lion.target) lion.phase="chase";
+    lion.target=target;
+    const dx=target.x-lion.x, distance=Math.abs(dx);
+    if(dx) lion.face=Math.sign(dx);
+    const blocked=!campaign && obstacles.some(t=>t!==lion && t.hp &&
+      ((lion.x<t.x && t.x<target.x) || (target.x<t.x && t.x<lion.x)));
+    if(distance>210 || blocked) lion.phase="chase";
+    if(lion.phase==="chase"){
+      const reach=campaign && target===player?184:155;
+      if(distance>reach || blocked){
+        const next=lionLimit(toward(lion.x,target.x,((campaign?240:155)+245*fury())*dt));
+        lion.moving=next!==lion.x;
+        lion.travel+=Math.abs(next-lion.x);
+        lion.x=next;
+      }else if(target!==player || player.floor){
+        lion.phase="warn";lion.timer=warningTime();
+        playSound("roar",.82,1+fury()*.12,1.9);
+        if(!breakable(target))notify(target===fence?"شیر به حصار حمله می‌کند!":target===rostam?"شیر به رستم نزدیک شد! راهش را ببند.":"شیر آمادهٔ حمله است! بپر یا جاخالی بده.","gold",warningTime());
+      }
+    }
+    if(lion.phase==="warn"){
+      lion.from=lion.x;lion.to=lionLimit(lion.x+lion.face*205);
+      if(lion.timer<=0){lion.phase="pounce";lion.timer=attackTime();}
+    }
+    return;
+  }
+  const time=clamp(1-lion.timer/attackTime(),0,1);
+  lion.x=lionLimit(lerp(lion.from,lion.to,time));
+  lion.y=-44*Math.sin(Math.PI*time);
+  if(time>.13 && (time<.86 || lion.target===fence || breakable(lion.target))){
+    if(!player.stagger && !player.dodge && Math.abs(player.x-lion.x)<74 &&
+       player.y>targetTop(lion)+32 && player.y-BODY_HEIGHT<bottom(lion)-8){
+      player.stagger=.36;player.vx=lion.face*320;player.kick=0;
+      if(campaign){horseLife--;updateScores();}
+      playSound("hit",.95,.8);playSound("neigh",.8,1.08,2);
+      impactLionFinished();
+      if(campaign)separateFighters(false);
+      burst(player.x,player.y-56,"#f3bf83",10);
+      notify("شیر به رخش رسید. برای پرش کمی فاصله بگیر.","gold",1.55);
+    }else if(breakable(lion.target) && lion.target.hp && left(lion)<=right(lion.target)+1){
+      const crate=lion.target;
+      crate.hp=0;impactLionFinished();lion.timer=.22;
+      burst(crate.x,groundAt(crate.x)-32,"#ffca80",16);
+      if(Math.abs(crate.x-player.x)<viewWidth)playSound("smash",.65,.88);
+    }else if(campaign && lion.target===fence && fence.hp && left(lion)<=right(fence)+1){
+      fence.hp--;fence.flash=.36;
+      impactLionFinished();
+      updateScores();
+      playSound(fence.hp?"hit":"smash",.95,.9);
+      burst(right(fence),GROUND-54,"#ffd396",fence.hp?12:26);
+      notify(fence.hp?"حصار ترک خورد! فقط یک ضربه مانده.":"حصار شکست! از رستم محافظت کن.","gold",1.4);
+    }else if(lion.target===rostam && !fence?.hp && Math.abs(rostam.x-lion.x)<81){
+      rostam.flash=.8;
+      if(campaign){guard--;updateScores();}
+      playSound("hit",.62,.92);
+      impactLionFinished();
+      burst(rostam.x,GROUND-55,"#ffd17c",10);
+      notify("شیر به رستم رسید! با رخش راهش را ببند.","gold",1.5);
+    }
+  }
+  if(time>=1) impactLionFinished();
+}
+function impactLionFinished(){
+  lion.y=0;lion.phase="recover";lion.timer=campaign ? .74-.35*fury() : .95-.45*fury();
+}
+function step(dt){
+  if(paused || finished) return;
+  worldTime+=dt;
+  if(campaign && (!lion.hp || !horseLife))clearInputs();
+  updateHorse(dt);
+  if(training)teach(dt);else updateLion(dt);
+  if(campaign && !finished){
+    if(!guard || (!horseLife && !player.recoil)){
+      finished=true;clearInputs();
+      window.parent.postMessage(!guard?"guardLost":"horseLost","*");
+    }else if(!lion.hp && lion.timer>=2.6){
+      finished=true;clearInputs();silence();
+      window.parent.postMessage({type:"sunrise",guard,horseLife,fenceLife:fence.hp,falls:player.falls},"*");
+    }
+  }
+  rostam.flash=Math.max(0,rostam.flash-dt);
+  // Keep the collision direction responsive while the drawn animals rotate.
+  player.heading=toward(player.heading,player.face,dt*11);
+  if(!training)lion.heading=toward(lion.heading,lion.face,dt*9);
+  for(const t of obstacles) t.flash=Math.max(0,t.flash-dt);
+  for(let i=effects.length-1;i>=0;i--){
+    const e=effects[i];e.life-=dt;
+    if(e.life<=0){effects.splice(i,1);continue;}
+    e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=205*dt;
+  }
+  if(campaign && lion.hp && player.floor && player.face<0 && !player.stagger){
+    const nextGap=gaps.find(([,b])=>player.x>b && player.x-b<365);
+    if(nextGap && Math.abs(player.x-lion.x)>355){
+      notify(doubleGap(nextGap)?"دو پیکان! لبهٔ پرتگاه، پرش را نگه دار.":"روی لبه پرش بزن!","gold",.65);
+    }
+  }
+  if(!training && worldTime>=messageUntil) notify(lion.hp?(campaign?(lion.target===player?"بعد از چشمک شیر، دوباره به او نزدیک شو.":"برای پرش بلندتر، دکمهٔ پرش را نگه دار."):"روی هدف فرود بیا تا به اندازهٔ نصف لگد به آن ضربه بزنی."):"شیر دارد استراحت می‌کند. برای تمرین دوباره «شروع دوباره» را بزن.","",4);
+}
+function path(points,fill,line,width=2){
+  ctx.beginPath();ctx.moveTo(...points[0]);for(const pt of points.slice(1)) ctx.lineTo(...pt);
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();}
+}
+function ellipse(x,y,rx,ry,fill){
+  ctx.beginPath();ctx.ellipse(x,y,Math.max(.15,rx),Math.max(.15,ry),0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+}
+function backdrop(){
+  ctx.fillStyle="#18363b";ctx.fillRect(0,0,W,H);
+  if(forest.naturalWidth){
+    ctx.drawImage(forest,0,0,W*.5,H);
+    ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(forest,0,0,W*.5,H);ctx.restore();
+  }
+  const shade=ctx.createLinearGradient(0,0,0,H);
+  shade.addColorStop(0,"#14282922");shade.addColorStop(.71,"#15292304");shade.addColorStop(1,"#11251ad4");
+  ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<27;i++){
+    const x=34+i*58+9*Math.sin(worldTime*.62+i),y=203+(i*29%104)+7*Math.sin(worldTime*.51+i*3);
+    ctx.globalAlpha=.16+.18*Math.sin(worldTime*1.35+i*4)**2;
+    ellipse(x,y,1.4,1.4,"#ffe3a2");
+  }
+  ctx.globalAlpha=1;
+}
+function sign(x,y,label){
+  ctx.font="700 14px Tahoma,Arial,sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const width=ctx.measureText(label).width+18;
+  ctx.fillStyle="#152822df";ctx.fillRect(x-width/2,y-9,width,18);
+  ctx.strokeStyle="#75907b88";ctx.lineWidth=1;ctx.strokeRect(x-width/2,y-9,width,18);
+  ctx.fillStyle="#f1e8cf";ctx.fillText(label,x,y);
+}
+function drawStone(t){
+  const x=t.x,y=groundAt(x);
+  ctx.save();
+  ctx.translate(x,y);ctx.scale(t.w/76,t.h/58);ctx.translate(-x,-y);
+  ellipse(x,y+3,45,6,"#15261caf");
+  path([[x-41,y],[x-39,y-31],[x-26,y-54],[x+17,y-59],[x+33,y-46],[x+42,y-23],[x+39,y]],"#5b6254","#31473d",2.5);
+  path([[x-38,y-30],[x-22,y-45],[x+22,y-48],[x+32,y-34]],null,"#bdab72",2);
+  path([[x-27,y-27],[x-16,y-14],[x+4,y-15],[x+11,y-1]],null,"#303d35",2);
+  path([[x-24,y-52],[x-11,y-57],[x+11,y-56]],null,"#a6ad76",5);
+  if(campaign){
+    path([[x-36,y-29],[x-24,y-52],[x+14,y-57],[x-5,y-37]],"#989476");
+    path([[x-5,y-37],[x+14,y-57],[x+30,y-44],[x+38,y-21],[x+21,y-28]],"#777b63");
+    path([[x+19,y-27],[x+38,y-21],[x+38,y-2],[x+12,y-3]],"#454f43");
+    for(const s of [-1,1])ellipse(x+38*s,y+1,8,4,"#63634d");
+  }
+  ctx.restore();
+  if(!campaign)sign(x,targetTop(t)-13,"سنگ");
+}
+function drawFence(t){
+  ctx.save();
+  ctx.translate(t.x,GROUND);
+  ellipse(0,2,47,7,"#18221cc9");
+  if(t.flash)ctx.translate(-t.flash*10*Math.sin(t.flash*47),0);
+  const slat=(x,y,w,h)=>{
+    path([[x,y],[x,y-h+4],[x+4,y-h],[x+w,y-h+2],[x+w,y]],"#995326","#482a19",2);
+    path([[x+3,y-3],[x+3,y-h+6],[x+w-2,y-h+4]],null,"#efaf58",3);
+    path([[x+w-4,y-4],[x+w-5,y-h+8]],null,"#733c21",2);
+  };
+  if(t.hp){
+    for(let i=-1;i<=1;i++)slat(i*22-9,0,18,i===0?90:82);
+    for(const y of [-65,-23]){
+      path([[-35,y],[35,y]],null,"#462b1f",14);
+      path([[-34,y],[34,y]],null,t.flash?"#fff1a8":"#cc8442",9);
+      for(const x of [-23,23])ellipse(x,y,3,3,"#614b34");
+    }
+    if(t.hp===1){
+      const crack=[[30,-80],[6,-61],[15,-52],[-9,-43],[0,-31],[-21,-12]];
+      path(crack,null,"#ffbe61",7);path(crack,null,"#321c13",4);
+    }
+  }else{
+    slat(-31,0,14,19);slat(17,0,14,13);
+    path([[-36,-2],[18,-13],[38,-3]],"#cb8248","#462b1f",2);
+    path([[-11,-2],[-39,-13],[-5,-10],[9,-1]],"#a96037","#462b1f",2);
+  }
+  ctx.restore();
+}
+function drawDummy(t){
+  const x=t.x,y=groundAt(x);
+  ellipse(x,y+3,37,5,"#15261c9f");
+  ctx.save();ctx.translate(x,y);
+  if(!t.hp) ctx.rotate(1.09);
+  else if(t.flash) ctx.rotate(Math.sin(t.flash*47)*t.flash*.48);
+  path([[-25,0],[-13,-11],[13,-11],[25,0]],"#5e4734","#2d2822",2);
+  path([[-5,0],[-4,-86],[6,-86],[7,0]],"#856649","#342e2a",2);
+  path([[-30,-63],[29,-63]],null,"#443630",13);
+  path([[-28,-63],[28,-63]],null,"#b48e59",8);
+  path([[-18,-83],[0,-95],[18,-83],[19,-48],[0,-39],[-18,-49]],"#bb905b","#43342b",2.5);
+  ellipse(0,-66,15,17,t.flash?"#fff0af":"#7d4138");
+  ellipse(0,-66,9,11,"#d7ad72");
+  ellipse(0,-66,4,5,"#754331");
+  ctx.restore();
+  if(t.hp) sign(x,targetTop(t)-13,"آدمک");
+}
+function drawCrate(t){
+  const x=t.x,y=groundAt(x);
+  ellipse(x,y+2,35,6,"#14291fae");
+  if(!t.hp){
+    path([[x-28,y],[x-8,y-11],[x+5,y-2]],"#a57247","#473a30",2.1);
+    path([[x+2,y],[x+25,y-9],[x+33,y-2]],"#a57247","#473a30",2.1);
+    return;
+  }
+  path([[x-29,y],[x-29,y-44],[x-22,y-53],[x+26,y-53],[x+30,y-45],[x+29,y]],"#956744","#4c3a2c",2.4);
+  path([[x-29,y-43],[x+28,y-43],[x+28,y-5],[x-28,y-5]],null,"#c5975e",3);
+  path([[x-23,y-8],[x+24,y-40]],null,"#4f432e",8);
+  path([[x-23,y-9],[x+23,y-40]],null,t.flash?"#ffe298":"#be8f57",4);
+  for(const a of [-20,20]){
+    ellipse(x+a,y-12,2,2,"#e3b777");ellipse(x+a,y-36,2,2,"#e3b777");
+  }
+  if(!campaign && !training)sign(x,targetTop(t)-13,"جعبه");
+}
+function sprite(name,x,y,flip=false,heightScale=1,widthScale=1){
+  const pose=poses[name];
+  if(!pose?.image.naturalWidth) return;
+  ctx.save();
+  ctx.translate(x,y);ctx.scale((flip?-1:1)*widthScale,heightScale);
+  ctx.imageSmoothingQuality="high";
+  ctx.drawImage(pose.image,-pose.ox,-pose.oy,pose.w,pose.h);
+  ctx.restore();
+}
+// Five intermediate views: the two oblique views are mirrored after the front view.
+function turnView(animal,heading){
+  const view=3-Math.min(2,Math.round(Math.abs(heading)*2.5));
+  return [animal+"Turn"+view,view!==3 && (animal==="horse"?heading<0:heading>0)];
+}
+function restingPose(elapsed){
+  if(elapsed<.38) return "lionSit";
+  if(elapsed<1.38) return "lionPant";
+  return "lionRest";
+}
+function drawRestingLion(t){
+  const pose=restingPose(t.timer);
+  const breath=Math.sin(t.timer*(pose==="lionPant"?9:4.6));
+  sprite(pose,t.x,groundAt(t.x),t.face>0,pose==="lionSit"?1:1+.035*breath);
+  // A small orbit of gold stars fades as the lion settles on its paws.
+  if(t.timer>2.6) return;
+  ctx.save();
+  ctx.globalAlpha=clamp((2.6-t.timer)/.65,0,1);
+  const x=t.x+t.face*47,y=groundAt(t.x)-(pose==="lionSit"?116:pose==="lionPant"?83:73);
+  for(let i=0;i<3;i++){
+    const angle=t.timer*4+i*Math.PI*2/3;
+    const points=[];
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5-Math.PI/2,r=j%2?3:6.5;
+      points.push([x+Math.cos(angle)*25+Math.cos(a)*r,y+Math.sin(angle)*7+Math.sin(a)*r]);
+    }
+    path(points,"#ffe499","#a46227",1);
+  }
+  ctx.restore();
+}
+function drawSleeper(){
+  const y=GROUND+3;
+  ellipse(rostam.x,y,76,6,"#15261ca0");
+  if(campaign)campfire(rostam.x+99,y);
+  sprite("sleep",rostam.x,y,false,1+.019*Math.sin(worldTime*2.7));
+  if(rostam.flash)ellipse(rostam.x,y+1,60,4,"#ffc57180");
+}
+function campfire(x,y){
+  const glow=ctx.createRadialGradient(x,y-20,1,x,y-20,110);
+  glow.addColorStop(0,"#ffaf39a8");glow.addColorStop(1,"#e9881100");
+  ctx.fillStyle=glow;ctx.fillRect(x-110,y-130,220,220);
+  for(const s of [-1,1])path([[x-22,y+4*s],[x+22,y-4*s]],null,"#5c3220",7);
+  for(let i=0;i<4;i++){
+    const h=46+Math.sin(worldTime*10+i)*7-i*7,w=18-i*3;
+    ctx.beginPath();ctx.moveTo(x-w,y-5);
+    ctx.quadraticCurveTo(x-w-3,y-15,x+Math.sin(worldTime*7+i)*8,y-h);
+    ctx.quadraticCurveTo(x+w+7,y-14,x+w,y-5);
+    ctx.fillStyle=["#f46615","#ff9221","#ffcc37","#fff8a4"][i];ctx.fill();
+    const t=(worldTime*.83+i*.25)%1;
+    ellipse(x+8*Math.sin(t*8+i),y-23-t*50,1.5-t,2-t,"#ffcb71");
+  }
+}
+const attackCount=()=>clamp(Math.ceil(3*lion.timer/warningTime()),1,3);
+function drawAttackCount(){
+  const n=attackCount(),size=clamp(17/(renderScale*zoom),20,46);
+  const x=lion.x+lion.face*42,y=targetTop(lion)-size*.95;
+  ctx.save();
+  ctx.font="bold "+size+"px Arad,Vazirmatn,Tahoma,Arial,sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=size*.28;ctx.lineJoin="round";ctx.strokeStyle="#21181b";
+  ctx.fillStyle=n===1?"#ff8b57":"#fff2b0";
+  const digit=num.format(n);
+  ctx.strokeText(digit,x,y);ctx.fillText(digit,x,y);
+  ctx.restore();
+}
+function drawLion(){
+  ctx.save();
+  // Two soft pulses on the sprite, without flashing the scene.
+  if(lion.flash>0){
+    const duration=lion.flashTime;
+    ctx.globalAlpha=1-.67*Math.sin(2*Math.PI*lion.flash/duration)**2;
+  }
+  drawLionPose();
+  ctx.restore();
+  if(lion.phase==="warn")drawAttackCount();
+}
+function drawLionPose(){
+  const t=lion,y=bottom(t);
+  if(!t.hp){
+    ellipse(t.x,groundAt(t.x)+4,74,7,"#15261ca0");
+    drawRestingLion(t);
+    return;
+  }
+  if(t.phase==="warn"){
+    ctx.globalAlpha=.29+.35*Math.sin(worldTime*19)**2;
+    ellipse(lerp(t.x,t.to,.55),groundAt(lerp(t.x,t.to,.55))+2,83,7,"#ffb17c");
+    ctx.globalAlpha=1;
+  }
+  if(!campaign || !gapAt(t.x))ellipse(t.x,groundAt(t.x)+4,52,7,"#15261ca0");
+  if(t.vault){
+    sprite("lion2",t.x,y,t.face>0);
+  }else if(t.heading!==t.face && t.phase!=="pounce"){
+    const [pose,flip]=turnView("lion",t.heading);
+    sprite(pose,t.x,y,flip);
+  }else if(t.moving){
+    const running=t.hp<=t.max/2;
+    const stride=t.travel/(running?142:122);
+    const frame=Math.floor(stride*4)%4;
+    const lift=running?Math.max(0,Math.cos(stride*Math.PI*4))*8:0;
+    sprite("lionStep"+frame,t.x,y-lift,t.face>0);
+  }else{
+    const mode=t.phase==="warn"?1:t.phase==="pounce"?2:t.phase==="recover"?3:0;
+    sprite("lion"+mode,t.x,y,t.face>0);
+  }
+  if(!campaign)for(let i=0;i<t.max*2;i++) ellipse(t.x+(i-t.max+.5)*8,targetTop(t)-6,3,2.4,i<t.hp*2?"#e9b879":"#53655a");
+}
+function turningHorse(heading,label){
+  const [pose,flip]=turnView("horse",heading);
+  return [pose,label,flip];
+}
+function horsePose(){
+  const p=player;
+  if(p.falling)return ["horse5","سقوط"];
+  if(p.dodge) return ["horse8","جاخالی"];
+  if(p.kick){
+    if(p.kick<KICK_TURN){
+      return turningHorse(p.kickDirection*(1-2*p.kick/KICK_TURN),"چرخش برای لگد");
+    }
+    if(kickActive(p)){
+      // The hind-kick art faces left and strikes right before mirroring.
+      return [p.kickAir?"horse7":"horse6",p.kickAir?"لگد هوایی با دو سم عقب":"لگد با دو سم عقب",p.kickDirection<0,1];
+    }
+    const progress=(p.kick-KICK_REACH)/(KICK_END-KICK_REACH);
+    return turningHorse(p.kickDirection*(2*progress-1),"برگشت به مسیر");
+  }
+  if(p.rebounding) return ["horse5","عقب‌پریدن"];
+  if(p.stagger) return ["horse8","برخورد"];
+  if(p.heading!==p.face) return turningHorse(p.heading,"چرخش");
+  if(!p.floor){
+    if(p.jumps===2 && p.vy<100) return [p.vy<-300?"horse3":"horse4","پرش دوم"];
+    if(p.vy<-314) return ["horse3","پرش"];
+    if(p.vy<=160) return ["horse4","اوج پرش"];
+    return ["horse5","فرود"];
+  }
+  if(p.landing) return ["horse5","فرود"];
+  if(p.runTime>=.42 && Math.abs(p.vx)>360) return ["horseRun"+Math.floor(p.stepDistance/31.5),"دویدن"];
+  if(Math.abs(p.x-p.oldX)>.21) return [["horse1","horse0","horse2","horse0"][Math.floor(p.stepDistance/31.5)%4],"حرکت"];
+  return ["horse0","ایستاده"];
+}
+function drawHorse(alpha){
+  const p=player,x=lerp(p.oldX,p.x,alpha),y=lerp(p.oldY,p.y,alpha),height=groundAt(x)-y;
+  const [pose,label,flip=p.face<0,widthScale=1]=horsePose();
+  if(!campaign || !gapAt(x))ellipse(x,groundAt(x)+3,44-height*.105,6-height*.011,"#1228209c");
+  if(p.floor && p.floor!=="ground") ellipse(x,p.y+1,31,3,"#1b2b21a8");
+  if(p.dodge){
+    for(let i=0;i<3;i++) path([[x-p.face*(68+i*10),y-23-i*7],[x-p.face*(99+i*12),y-21-i*7]],null,"#b0e8cd90",2);
+  }
+  if(kickActive(p)){
+    ctx.save();
+    ctx.translate(x+p.kickDirection*61,y-(p.kickAir?31:57));ctx.scale(p.kickDirection,1);
+    ctx.globalAlpha=clamp(1.3-p.kick*3.2,0,.8);
+    ctx.beginPath();ctx.ellipse(20,0,p.kickAir?49:42,27,-.23,-1.05,.75);
+    ctx.strokeStyle="#ffcf82";ctx.lineWidth=3.1;ctx.stroke();ctx.restore();
+  }
+  if(p.stagger && Math.floor(p.stagger*28)%2) ctx.globalAlpha=.58;
+  sprite(pose,x,y,flip,pose==="horse0" && label==="ایستاده"?1+Math.sin(worldTime*3.65)*.008:1,widthScale);
+  ctx.globalAlpha=1;
+  if(label!==labelKey){byId("action").textContent=label;labelKey=label;}
+}
+function drawEffects(){
+  for(const e of effects){
+    ctx.globalAlpha=Math.min(1,e.life*4.4);
+    ellipse(e.x,e.y,1+e.life*6,1+e.life*4,e.color);
+  }
+  ctx.globalAlpha=1;
+}
+/* TRAINING */
+function resize(){
+  if(training)return resizePractice();
+  const width=stage.clientWidth,height=stage.clientHeight,density=Math.min(2,window.devicePixelRatio || 1);
+  canvas.width=Math.max(1,Math.round(width*density));
+  canvas.height=Math.max(1,Math.round(height*density));
+  renderScale=campaign?Math.min(canvas.height/H,canvas.width/1040):canvas.height/H;
+  wide=Math.min(W,canvas.width/renderScale);
+  viewWidth=wide/zoom;
+  camera=campaign?clamp(player.x-viewWidth*.5,0,W-viewWidth):clamp(camera,0,W-viewWidth);
+}
+function followHorse(elapsed){
+  if(paused || finished)return;
+  const ease=1-Math.exp(-elapsed*9);
+  if(!campaign){
+    camera=lerp(camera,clamp(player.x-viewWidth*.41,0,W-viewWidth),ease);
+    return;
+  }
+  const gap=Math.abs(player.x-lion.x);
+  const fleeing=player.runTime>.32 && (player.x-lion.x)*player.vx>0;
+  const fighting=!fleeing && !lion.vault && gap<355 &&
+    (lion.duel>0 || !lion.hp || (lion.target===player && gap<235));
+  // A higher jump needs space under the HUD. Pull back before reaching the apex.
+  const center=camera+viewWidth/2, close=1.42;
+  const airborne=!player.floor && !player.rebounding;
+  // Follow the surface without chasing each jump. Keep the horizon steady on the trail.
+  const floorY=groundAt(player.x);
+  const trackY=fighting?(floorY+groundAt(lion.x))*.5:floorY;
+  cameraY=lerp(cameraY,Math.min(trackY,player.y+186),1-Math.exp(-elapsed*5));
+  const desired=fighting && !airborne?close:1;
+  zoom=lerp(zoom,desired,1-Math.exp(-elapsed*(airborne?7:4.8)));
+  viewWidth=wide/zoom;
+  const target=fighting?(player.x+lion.x)/2:clamp(center,player.x-viewWidth*.13,player.x+viewWidth*.13);
+  camera=clamp(lerp(center,target,ease)-viewWidth/2,0,W-viewWidth);
+}
+function frame(now){
+  const elapsed=lastFrame?Math.min(.045,(now-lastFrame)/1000):0;
+  lastFrame=now;accumulator+=elapsed;
+  while(accumulator>=STEP){step(STEP);accumulator-=STEP;}
+  if(training){drawPractice(elapsed);requestAnimationFrame(frame);return;}
+  followHorse(elapsed);
+  if(campaign){
+    byId("horseMark").style.left=player.x/W*100+"%";
+    byId("lionMark").style.left=lion.x/W*100+"%";
+  }
+  const pad=(canvas.width-wide*renderScale)/2;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#172b2c";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(renderScale,0,0,renderScale,pad-(campaign?0:camera*renderScale),0);
+  if(campaign){
+    const height=canvas.height/renderScale;
+    drawValley(height);
+    ctx.translate(0,height*.68);
+    ctx.scale(zoom,zoom);
+    ctx.translate(-camera,-cameraY);
+    drawTrail();
+    if(camera<365){drawSleeper();drawFence(fence)}
+    for(const prop of trail){
+      if(prop.x<camera-100 || prop.x>camera+viewWidth+100)continue;
+      if(prop.kind==="stone")drawStone(prop);
+      else if(prop.kind==="crate")drawCrate(prop);
+      else drawObstacle(prop);
+    }
+    drawOnSlope(lion.x,lion.y===0,drawLion);
+    drawOnSlope(player.x,player.floor==="ground",()=>drawHorse(clamp(accumulator/STEP,0,1)));
+    drawEffects();drawNearLayer(height);
+    requestAnimationFrame(frame);return;
+  }
+  backdrop();
+  ctx.translate(0,Math.max(0,121-player.y));
+  drawSleeper();drawStone(obstacles[0]);drawDummy(obstacles[1]);drawCrate(obstacles[2]);
+  drawLion();
+  drawHorse(clamp(accumulator/STEP,0,1));drawEffects();
+  requestAnimationFrame(frame);
+}
+function waitForImage(image){
+  if(image.complete) return image.naturalWidth?Promise.resolve():Promise.reject(new Error("تصویر بازی باز نشد."));
+  return new Promise((resolve,reject)=>{
+    image.addEventListener("load",()=>resolve(),{once:true});
+    image.addEventListener("error",()=>reject(new Error("تصویر بازی باز نشد.")),{once:true});
+  });
+}
+function start(){
+  if(campaign){
+    document.body.classList.add("campaign");
+    window.addEventListener("message",e=>{
+      if(e.source!==window.parent)return;
+      if(e.data==="pause"){paused=true;clearInputs();silence();}
+      if(e.data==="resume"){paused=false;lastFrame=0;}
+      if(e.data==="mute" && soundEnabled) byId("sound").click();
+    });
+    window.addEventListener("keydown",event=>{
+      if(event.code==="Escape")window.parent.postMessage("pause","*");
+    });
+    window.parent.postMessage("ready","*");
+  }
+  byId("loading").hidden=true;
+  reset();
+  if(campaign)paused=true;
+  if(training && location.search.includes("mute=1"))byId("sound").click();
+  resize();
+  if(typeof ResizeObserver==="function") new ResizeObserver(resize).observe(stage);
+  else window.addEventListener("resize",resize);
+  requestAnimationFrame(frame);
+}
+if(ctx){
+  Promise.all([...(campaign||training?[valley,trailArt]:[forest]),...Object.values(poses).map(p=>p.image)].map(waitForImage)).then(start,()=>{
+    byId("loading").textContent="تصویرهای بازی باز نشدند. فایل ذخیره‌شده را دوباره در مرورگر باز کن.";
+  });
+}else{
+  byId("loading").textContent="این پیش‌نمایش بوم دوبعدی بازی را باز نمی‌کند. فایل ذخیره‌شده را در مرورگر باز کن.";
+}
+})();
+</script>
+</body>
+</html>
